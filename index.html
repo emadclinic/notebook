@@ -120,6 +120,19 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .pnotes .rt:focus{box-shadow:none}
 
 /* bookings */
+.bkr .ib.wa{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.18)}
+.bkr .ib.wa svg{width:30px;height:30px}
+
+.bkl:not(.slots)>.bki{background:light-dark(var(--kb),color-mix(in srgb,var(--kf) 20%,var(--card)))}
+.bkl:not(.slots)>.bki .bkn,.bkl:not(.slots)>.bki .bkk{background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.25))}
+.bkkw{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-self:start}
+.bkf{font-size:12px;font-weight:500;color:var(--kf);opacity:.65}
+
+.bkg{display:flex;align-items:center;gap:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0}
+.bkg .grip{font-size:20px;color:var(--mute);line-height:1;padding:0 2px}.bkg:active{cursor:grabbing}
+.bkl.drgon .bki{transition:transform .15s}.bkl.drgon .bki.drg{transition:none;position:relative;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
+.bkl.drgon{user-select:none;-webkit-user-select:none}
+
 .drn{background:light-dark(#fff8e1,#3a3220);border:1px solid #ffcc80;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
 .drb{background:light-dark(#fff8e1,#3a3220);border:1px solid #ffcc80;border-radius:12px;padding:8px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
 .drk{all:unset;cursor:pointer;background:var(--card);border:1px solid #ffcc80;border-radius:999px;padding:4px 12px}.drk:hover{border-color:#fb8c00}
@@ -177,7 +190,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .bkd{display:flex;gap:6px;align-items:center;position:relative}.bkdate b{margin-inline-end:6px}
 .bkl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .bki{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--kf);border-radius:12px;padding:10px 12px}
-.bki.ar{background:light-dark(#f4fbf5,#10261a)}.bki.dn{opacity:.55}
+.bki.ar{box-shadow:inset 0 0 0 2px #43a047}.bki.dn{opacity:.55}
 .bkn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--kb);color:var(--kf);font-weight:700;font-size:16px}
 .bkm{display:grid;gap:2px;min-width:0}
 .bkname{all:unset;cursor:pointer;font-weight:700;font-size:17px;unicode-bidi:plaintext;text-align:start}.bkname:hover{text-decoration:underline}
@@ -1031,7 +1044,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='16 Dec 2026 · cloud 16';
+const APPVER='17 Dec 2026 · cloud 19';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1366,6 +1379,7 @@ function renderBookDay(){
   drawBookings();
 }
 function drawBookings(){
+  if(B.drag){B.redraw=true;return}
   if(B.openDraft&&B.loaded){const id=B.openDraft;B.openDraft=null;if(B.list.find(x=>x.id===id)){B.edit=id;B.prefill=null;go('bookForm');return}else{drDel('bf:'+id);toast('الحجز ده مبقاش موجود — المسودة اتمسحت',true)}}
   const el=$('#bkBody');if(!el)return;
   if(!B.loaded){el.innerHTML='<p class="muted">جاري تحميل الحجوزات…</p>';return}
@@ -1376,12 +1390,12 @@ function drawBookings(){
   const n=B.log.filter(l=>l.by==='sec'&&l.at>B.seen).length;const lb=$('#bkLogN');if(lb){lb.textContent=n||'';lb.hidden=!n}
   el.innerHTML=`${L.length?`<ol class="bkl">${L.map((a,i)=>{const [k,bg,fg]=kCol(a.kind);const p=a.patientId&&!isSec()?S.patients.get(a.patientId):null;
      return `<li class="bki${a.done?' dn':''}${a.arrived?' ar':''}" style="--kb:${bg};--kf:${fg}" data-id="${h(a.id)}">
-      <span class="bkn">${i+1}</span>
+      ${ed&&L.length>1?`<span class="bkg" data-grip title="اسحب لفوق أو لتحت عشان ترتب"><span class="grip" aria-hidden="true">⠿</span><span class="bkn">${i+1}</span></span>`:`<span class="bkn">${i+1}</span>`}
       <div class="bkm"><button class="bkname" data-open="${h(a.id)}" dir="auto">${h(a.name||'—')}</button>
-        <span class="bkk">${h(a.kind||'')}</span>
+        <span class="bkkw"><span class="bkk">${h(a.kind||'')}</span><span class="bkf">${a.fee===''||a.fee==null?'':money(a.fee)}</span></span>
         <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?'<span class="ok">✓ له ملف</span>':(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
         ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}</div>
-      <div class="bkr"><span class="fee">${a.fee===''||a.fee==null?'—':money(a.fee)}</span>
+      <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
         <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
         ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="رسالة تذكير واتساب" aria-label="رسالة تذكير واتساب">${WA_SVG}</a>`:''}
@@ -1394,6 +1408,7 @@ function drawBookings(){
    <div class="bkt"><span>محجوز <b>${L.length}</b></span><span>حضر <b>${L.filter(a=>a.arrived).length}</b></span><span>تم <b>${L.filter(a=>a.done).length}</b></span><span>الإجمالي <b>${money(sum)}</b></span><span>اللي حضروا <b>${money(got)}</b></span></div>
    ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
    ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
+  bkDragWire(el);
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
     li.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>bkMove(a,+b.dataset.mv));
@@ -1409,6 +1424,31 @@ function drawBookings(){
     $('#capMinus').onclick=async()=>{if(cap<=L.length){toast('مينفعش أقل من عدد المحجوزين',true);return}const cd={...(B.cfg.capDay||{})};cd[B.date]=cap-1;if(cd[B.date]===+B.cfg.cap)delete cd[B.date];await bkCfgSave({capDay:cd});drawBookings()}}
   if($('#bkMk'))$('#bkMk').onclick=async()=>{let c=0;for(const a of unl){if(await bkPatient(a,true))c++}toast(c+' ملف جاهز')};
 }
+/* drag to reorder: mouse or touch, by the grip beside the number */
+function bkDragWire(el){const ol=el.querySelector('ol.bkl:not(.slots)');if(!ol)return;
+  ol.querySelectorAll('[data-grip]').forEach(g=>g.addEventListener('pointerdown',ev=>{if(ev.button>0)return;ev.preventDefault();
+    const li=g.closest('.bki');const items=[...ol.querySelectorAll('.bki')];const from=items.indexOf(li);
+    const r0=li.getBoundingClientRect();const y0=ev.clientY;let to=from,sy0=window.scrollY,lastY=ev.clientY,raf=0;
+    B.drag=true;li.classList.add('drg');ol.classList.add('drgon');try{g.setPointerCapture(ev.pointerId)}catch(e){}
+    const gap=parseFloat(getComputedStyle(ol).rowGap)||8,hgt=r0.height+gap;const mids=items.map(it=>{const r=it.getBoundingClientRect();return r.top+r.height/2});
+    const place=()=>{const dy=lastY-y0+(window.scrollY-sy0);li.style.transform=`translateY(${dy}px)`;
+      const mid=r0.top+r0.height/2+dy;let t=from;
+      items.forEach((it,k)=>{if(it===li)return;const m=mids[k]-(window.scrollY-sy0);
+        if(k<from&&mid<m)t=Math.min(t,k);if(k>from&&mid>m)t=Math.max(t,k)});
+      to=t;items.forEach((it,k)=>{if(it===li)return;let sh=0;if(from<to&&k>from&&k<=to)sh=-hgt;else if(from>to&&k>=to&&k<from)sh=hgt;it.dataset.sh=sh;it.style.transform=sh?`translateY(${sh}px)`:''})};
+    const scroll=()=>{raf=0;const H=window.innerHeight,e=70;let v=0;if(lastY<e)v=-Math.ceil((e-lastY)/6);else if(lastY>H-e)v=Math.ceil((lastY-(H-e))/6);
+      if(v){window.scrollBy(0,v);place();raf=requestAnimationFrame(scroll)}};
+    const mv=e=>{lastY=e.clientY;place();if(!raf)raf=requestAnimationFrame(scroll)};
+    const up=async()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
+      items.forEach(it=>{it.style.transform='';delete it.dataset.sh});li.classList.remove('drg');ol.classList.remove('drgon');
+      if(to!==from){const L=active();const before=new Map(L.map((a,k)=>[a.id,a.order]));const ord=L.slice();const [m]=ord.splice(from,1);ord.splice(to,0,m);
+        const chg=ord.map((a,k)=>({...a,order:k+1})).filter(a=>before.get(a.id)!==a.order);
+        chg.forEach(a=>{const x=B.list.find(y=>y.id===a.id);if(x)x.order=a.order});
+        B.drag=false;B.redraw=false;drawBookings();
+        let ok=true;for(const a of chg)if(!(await bkSave(a)))ok=false;
+        if(ok)bkLogAdd('move',m,`#${from+1} → #${to+1}`);else toast('الترتيب متحفظش',true)}
+      else{B.drag=false;if(B.redraw){B.redraw=false;drawBookings()}}};
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}))}
 async function bkMove(a,dir){const L=active();const i=L.findIndex(x=>x.id===a.id),j=i+dir;if(j<0||j>=L.length)return;const b=L[j];
   const oa=a.order||i+1,ob=b.order||j+1;const na={...a,order:ob},nb={...b,order:oa===ob?ob-dir:oa};
   if(await bkSave(na)&&await bkSave(nb))bkLogAdd('move',na,`#${i+1} → #${j+1}`)}
