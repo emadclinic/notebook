@@ -120,13 +120,14 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .pnotes .rt:focus{box-shadow:none}
 
 /* bookings */
+.bkgT{font-size:.85em;font-weight:600;opacity:.95}
 .bkr .ib.wa{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.18)}
 .bkr .ib.wa svg{width:30px;height:30px}
 
 .bkl:not(.slots)>.bki{background:light-dark(var(--kb),color-mix(in srgb,var(--kf) 20%,var(--card)))}
 .bkl:not(.slots)>.bki .bkn,.bkl:not(.slots)>.bki .bkk{background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.25))}
 .bkkw{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-self:start}
-.bkf{font-size:12px;font-weight:500;color:var(--kf);opacity:.65}
+.bkf{font-size:10px;font-weight:500;color:var(--kf);opacity:.65}
 
 .bkg{display:flex;align-items:center;gap:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0}
 .bkg .grip{font-size:20px;color:var(--mute);line-height:1;padding:0 2px}.bkg:active{cursor:grabbing}
@@ -223,7 +224,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 <button class="hb" id="bkBtn" hidden>Backup settings</button>
 <button class="hb" id="rsBtn" hidden title="Restore a backup file or update from Notion">⤓ Restore</button>
 <button class="hb" id="setBtn" aria-label="Security settings">Security</button>
-<button class="hb" id="bkgBtn" hidden>📅 الحجز <span class="bdg" id="bkgN" hidden></span></button>
+<button class="hb" id="bkgBtn" hidden>📅 الحجز <span class="bkgT" id="bkgT" dir="rtl"></span> <span class="bdg" id="bkgN" hidden></span></button>
 <button class="hb" id="quickRx" title="Quick prescription (no patient file)" aria-label="Quick prescription" style="padding:6px 10px;font-size:18px;min-width:0">💊</button>
 <button class="hb" id="lockBtn" hidden>Lock</button>
 <button class="hb" id="outBtn" hidden>Sign out</button>
@@ -1044,7 +1045,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 19';
+const APPVER='17 Dec 2026 · cloud 20';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1327,7 +1328,7 @@ const WD=['الأحد','الاتنين','التلات','الأربع','الخم�
 const closedWhy=d=>{if((B.cfg.weekOff||[]).includes(wDay(d)))return 'راحة أسبوعية';const c=(B.cfg.closed||{})[d];return c!=null?(c||'إجازة'):null};
 const capOf=d=>{const v=(B.cfg.capDay||{})[d];return v!=null?+v:(+B.cfg.cap||0)};
 async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
-  B.stats[d]=st;await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
+  B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
 async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
 const dayName=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){return ''}};
@@ -1481,8 +1482,10 @@ const WA_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function calMonths(){const cur=today().slice(0,7);const first=isSec()?secMin().slice(0,7):(B.calFrom||cur);const out=[];for(let m=first;m<=ymAdd(cur,6);m=ymAdd(m,1))out.push(m);return out}
+function bkHdr(){const el=$('#bkgT');if(!el)return;const td=today();let n=0,d=0;for(const k in B.stats){const st=B.stats[k];if(k>=td&&st&&st.n>0){n+=st.n;d++}}
+  el.textContent=n?`(${n}ح، ${d}ي)`:'';$('#bkgBtn').title=n?`${n} حجز في ${d} يوم من النهارده ولقدام`:''}
 function calSub(){const ms=calMonths();B.calSubs=B.calSubs||{};
-  ms.forEach(ym=>{if(B.calSubs[ym])return;B.calSubs[ym]=S.db.collection('dayStats').where('ym','==',ym).onSnapshot(sn=>{sn.docs.forEach(d=>{B.stats[d.id]=d.data()});if(S.view==='bookings')drawCal()},e=>console.warn(e))})}
+  ms.forEach(ym=>{if(B.calSubs[ym])return;B.calSubs[ym]=S.db.collection('dayStats').where('ym','==',ym).onSnapshot(sn=>{sn.docs.forEach(d=>{B.stats[d.id]=d.data()});bkHdr();if(S.view==='bookings')drawCal()},e=>console.warn(e))})}
 async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;B.backfilling=true;
   try{let all=[];if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>all.push(d.data()))}else if(S.db.dump){all=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}
     const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0};st.n++;st[kCat(a.kind)]++});
@@ -1665,7 +1668,7 @@ async function secBoot(db,u){
 function boot(db){
   if(!db){clearTimeout(failT);app.innerHTML='<div class="card empty"><h2>Sign in required</h2><p class="muted">Patient records are only available to signed-in, authorized clinic staff.</p></div>';return}
   S.db=db;S.role='dr';
-  {const b=$('#bkgBtn');b.hidden=false;b.onclick=()=>go('bookings')}
+  {const b=$('#bkgBtn');b.hidden=false;b.onclick=()=>go('bookings');setTimeout(()=>{try{bkCfg();calSub();calBackfill()}catch(e){console.warn(e)}},1500)}
   bkCfg();db.doc('meta/bookingSeen').get().then(x=>{if(x.exists)B.seen=x.data().at||0;bkBadge()}).catch(()=>{});B.subDate=B.date;bkSub();
   db.doc('settings/security').get().then(s=>{if(s.exists){S.sec={...S.sec,...s.data()};$('#lockBtn').hidden=!S.sec.pinHash;if(S.sec.pinHash)lock()}}).catch(()=>{});
   db.collection('patients').onSnapshot(snap=>{
