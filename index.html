@@ -801,7 +801,7 @@ function printChartSVG(p,ind,pts){
   const ZW=pts.length>=2&&(amax-amin)<.35*(x1-x0)?zoomWin(pts,ind,sex):null;if(ZW){x0=ZW.x0;x1=ZW.x1}
   const mixed=x0<24&&x1>24,whoOnly=x1<=24;
   const PCT=whoOnly?PCTS.who:PCTS.cdc;
-  const W=560,H=258,ml=40,mr=34,mt=30,mb=30,iw=W-ml-mr,ih=H-mt-mb,cid='pc'+ind+Math.random().toString(36).slice(2,7);
+  const W=560,H=258,ml=40,mr=34,mt=12,mb=46,iw=W-ml-mr,ih=198,cid='pc'+ind+Math.random().toString(36).slice(2,7);
   const segs=[];if(x0<24)segs.push(['who',x0,Math.min(24,x1)]);if(x1>24)segs.push(['cdc',Math.max(24,x0),x1]);
   const curves=PCT.map(([pc,z])=>({pc,parts:segs.map(([std,a0,a1])=>{const a=[],st=ZW?Math.max(.1,(a1-a0)/150):std==='who'?0.25:(a1-a0>100?1:0.5);for(let m=a0;m<=a1+1e-9;m+=st){const r=lmsStd(std,ind,sex,m);if(r)a.push([m,val(...r.p,z)])}return a})}));
   let ymin=Infinity,ymax=-Infinity;curves.forEach(c=>c.parts.forEach(a=>a.forEach(([,y])=>{ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)})));pts.forEach(m=>{ymin=Math.min(ymin,m.y);ymax=Math.max(ymax,m.y)});if(ZW){ymin=ZW.ymin;ymax=ZW.ymax}
@@ -810,11 +810,11 @@ function printChartSVG(p,ind,pts){
   const T=(x,y,t,a,st,fill)=>`<text x="${x}" y="${y}" text-anchor="${a||'start'}" style="font:${st||'9px'} Arial,sans-serif;fill:${fill||'#333'}">${t}</text>`;
   const src=segs.map(([std])=>std==='who'?'WHO 2006 (birth–2 y)':'CDC 2000 (2–20 y)').join(' + ');
   const ttl=(ind==='wt'?'Weight-for-age':'Length / height-for-age')+' · '+(sex==='F'?'Girl':'Boy')+' · '+src+(ZW?' · zoomed on visits':'');
-  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="direction:ltr">`+T(ml,13,h(ttl),'start','bold 11px','#000')+`<defs><clipPath id="${cid}"><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}"/></clipPath></defs>`;
+  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="direction:ltr">`+`<defs><clipPath id="${cid}"><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}"/></clipPath></defs>`;
   for(let v=ymin;v<=ymax+1e-9;v+=yst)g+=`<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d6d6d6" stroke-width=".6"/>`+T(ml-4,Y(v)+3,+v.toFixed(1),'end');
   const yrs=!whoOnly,xst=ZW?xStep(x1-x0):whoOnly?2:(x1<=72?6:12);
   for(let m=ZW?Math.ceil(x0/xst)*xst:x0;m<=x1+1e-9;m+=xst)g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${mt}" y2="${mt+ih}" stroke="#d6d6d6" stroke-width=".6"/>`+T(X(m),mt+ih+11,yrs?(m%12?Math.floor(m/12)+'y'+(m%12)+'m':(m/12)+'y'):m,'middle');
-  g+=T(ml+iw/2,H-4,'Age ('+(yrs?'y = years, m = months':'months')+')','middle','bold 9px');
+  g+=T(ml+iw/2,mt+ih+21,'Age ('+(yrs?'y = years, m = months':'months')+')','middle','bold 9px');g+=T(ml,mt+ih+34,h(ttl),'start','bold 10px','#000');
   g+=`<text transform="translate(10 ${mt+ih/2}) rotate(-90)" text-anchor="middle" style="font:bold 9px Arial,sans-serif;fill:#333">${ind==='wt'?'Weight (kg)':'Length / height (cm)'}</text>`;
   if(mixed){g+=`<line x1="${X(24)}" x2="${X(24)}" y1="${mt-4}" y2="${mt+ih}" stroke="#777" stroke-width=".8" stroke-dasharray="3 2"/>`+T(X(24)-3,mt-6,'WHO','end','bold 8px','#555')+T(X(24)+3,mt-6,'CDC','start','bold 8px','#555')}
   const labs=[];
@@ -829,7 +829,7 @@ function printChartSVG(p,ind,pts){
       flip=(x-lastX<34)?!flip:false;lastX=x;const up=!flip,ly=up?y-7:y+15,an=x<ml+18?'start':x>ml+iw-18?'end':'middle';
       g+=`<text x="${x}" y="${ly}" text-anchor="${an}" style="font:bold 7.5px Arial,sans-serif;fill:#000;paint-order:stroke;stroke:#fff;stroke-width:2.5px">${h(m.y)}</text>`;
       g+=`<text x="${x}" y="${up?ly-8:ly+8}" text-anchor="${an}" style="font:7px Arial,sans-serif;fill:#444;paint-order:stroke;stroke:#fff;stroke-width:2.5px">${dd(m.date)}</text>`});
-    const last=pts[pts.length-1],r=lmsAt(ind,sex,last.a);if(r){const z=zScore(last.y,r.p,r.adj);g+=T(ml+6,mt+11,h(`Latest: ${last.y} ${ind==='wt'?'kg':'cm'} on ${fmtD(last.date)} (age ${ageTxt(p.dob,last.date)}) — ${pctTxt(z)} percentile`),'start','bold 10px','#000')}}
+    const last=pts[pts.length-1],r=lmsAt(ind,sex,last.a);if(r){const z=zScore(last.y,r.p,r.adj);g+=T(ml,mt+ih+46,h(`Latest: ${last.y} ${ind==='wt'?'kg':'cm'} on ${fmtD(last.date)} (age ${ageTxt(p.dob,last.date)}) — ${pctTxt(z)} percentile`),'start','bold 10px','#000')}}
   else g+=T(ml+iw/2,mt+ih/2,'No measurements recorded','middle','11px');
   return g+'</svg>';
 }
@@ -842,7 +842,7 @@ function growthPrintHTML(){
     if(d&&(w||ht))ms.push({date:d,wt:w,ht:ht});ms.sort((a,b)=>a.date<b.date?-1:1)}
   const pts=ind=>ms.map(m=>({...m,a:ageMo(p.dob,m.date),y:ind==='wt'?m.wt:m.ht})).filter(m=>m.y&&m.a!=null);
   if(!pts('wt').length&&!pts('ht').length)return {error:'مفيش قياسات وزن أو طول متسجلة للمريض'};
-  const nm=twoNames(p.name),hd=t=>`<div dir="rtl" style="font:bold 15px Arial,'Segoe UI',Tahoma,sans-serif;color:#000;text-align:center;margin:0 0 1mm">منحنى النمو الخاص بـ ${h(nm)} - ${t}</div>`;
+  const nm=twoNames(p.name),hd=t=>`<div dir="rtl" style="font:bold 21px Arial,'Segoe UI',Tahoma,sans-serif;color:#000;text-align:center;margin:0 0 1mm">منحنى النمو الخاص بـ ${h(nm)} - ${t}</div>`;
   return {html:'<div style="display:flex;flex-direction:column;gap:3mm;height:100%;justify-content:space-around"><div>'+hd('الوزن')+printChartSVG(p,'wt',pts('wt'))+'</div><div>'+hd('الطول')+printChartSVG(p,'ht',pts('ht'))+'</div></div>'};
 }
 
@@ -1054,7 +1054,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 24';
+const APPVER='17 Dec 2026 · cloud 25';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
