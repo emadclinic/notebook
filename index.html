@@ -106,6 +106,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .vh{padding-inline-end:52px!important}
 .vcb{display:inline-flex;align-items:center;justify-content:center;min-width:2.3em;height:2.3em;padding:0 4px;border-radius:999px;border:1.5px solid currentColor;font-size:11px;font-weight:600;line-height:1;vertical-align:middle;margin-inline-start:4px;opacity:.8;box-sizing:border-box}
 .vcb.big{font-size:13px;color:var(--acc);opacity:1;margin-inline-start:6px}
+.vcb.wa{color:#1e9e57}.vcb.wa.big{color:#1e9e57}
 .hh{flex-wrap:wrap}.hh>h2{white-space:nowrap;display:inline-flex;align-items:center;flex:1 0 auto!important}
 .vx{position:absolute;top:12px;inset-inline-end:12px;width:32px;height:32px;min-height:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .v .vh .chev{margin-inline-end:0}
@@ -368,7 +369,7 @@ function subVisits(pid){
   if(!S.db||!pid)return;
   S.visUnsub=S.db.collection('visits').where('patientId','==',pid).onSnapshot(snap=>{
     S.visits=snap.docs.map(d=>({...d.data(),id:d.id}));S.visLoaded=true;
-    if(!snap.fromCache){const cp=S.patients.get(pid);if(cp&&cp.visitCount!==S.visits.length){const np={...cp,visitCount:S.visits.length};S.patients.set(pid,np);save('patients/'+pid,np)}}
+    if(!snap.fromCache){const cp=S.patients.get(pid);const w=S.visits.filter(isWA).length,t=S.visits.length-w;if(cp&&(cp.visitCount!==t||cp.waCount!==w)){const np={...cp,visitCount:t,waCount:w};S.patients.set(pid,np);save('patients/'+pid,np)}}
     if(S.view==='patient')renderPatient();
   },err=>{toast('Could not load visits',true);console.error(err)});
 }
@@ -378,6 +379,8 @@ async function save(path,obj){
 }
 
 /* ===== views ===== */
+const isWA=v=>v&&v.type==='WhatsApp Consultation';
+const vcBadges=(t,w,big)=>(t?`<span class="vcb${big?' big':''}" title="${t} clinic visit${t===1?'':'s'}">T.${t}</span>`:'')+(w?`<span class="vcb wa${big?' big':''}" title="${w} WhatsApp consult${w===1?'':'s'}">W.${w}</span>`:'');
 /* search: treat similar Arabic letters as the same (ة/ه, أ/إ/آ/ا, ى/ي, ؤ/و, ئ/ي), ignore diacritics, Arabic digits = 0-9 */
 const arN=t=>String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و')
   .replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\s+/g,' ').trim();
@@ -499,8 +502,8 @@ function renderList(){
 }
 function fillList(){
   const q=arN(S.q),qs=q.replace(/ /g,''),qd=q.replace(/\D/g,'');
-  let LC=null;if(S.db&&!S.db.cloud&&S.db.dump){LC={};Object.entries(S.db.dump()).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId)LC[v.patientId]=(LC[v.patientId]||0)+1})}
-  const vc=p=>typeof p.visitCount==='number'?p.visitCount:LC?(LC[p.id]||0):0;
+  let LC=null;if(S.db&&!S.db.cloud&&S.db.dump){LC={};Object.entries(S.db.dump()).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId){const c=LC[v.patientId]=LC[v.patientId]||[0,0];c[isWA(v)?1:0]++}})}
+  const vc=p=>typeof p.waCount==='number'?[p.visitCount||0,p.waCount]:LC?(LC[p.id]||[0,0]):[0,0];
   const hit=t=>{const n=arN(t);return n.includes(q)||(qs.length>2&&n.replace(/ /g,'').includes(qs))};
   let list=[...S.patients.values()].filter(p=>!q||hit(p.name)||(qd&&arN(p.phone).replace(/\D/g,'').includes(qd))||hit(p.address)||hit(rtPlain(p.genDx)));
   list.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -508,7 +511,7 @@ function fillList(){
   const el=$('#plist');
   if(!S.patients.size){el.innerHTML=`<div class="card empty"><h2>No patients yet</h2><p class="muted">Register the first child to start their notebook.</p><button class="btn pri" id="np3">+ New patient</button></div>`;$('#np3').onclick=()=>go('patientForm',null);return}
   if(!list.length){el.innerHTML='<div class="card empty"><h2>No match</h2><p class="muted">Check the spelling, or search by phone number.</p></div>';return}
-  el.innerHTML=list.slice(0,300).map(p=>`<button class="pi" data-id="${h(p.id)}"><span class="av ${p.sex==='F'?'f':''}">${h((p.name||'?').trim().charAt(0).toUpperCase())}</span><span><b dir="auto">${h(p.name)}</b><span class="meta"><bdi>${h(ageTxt(p.dob))} · ${p.sex==='F'?'Girl':p.sex==='M'?'Boy':'Sex not set'}${p.phone?' · '+h(p.phone):''}</bdi></span></span><span class="lv">${p.lastVisit?`Last visit${vc(p)?` <span class="vcb" title="${vc(p)} visits in total">T.${vc(p)}</span>`:''}<br>`+h(fmtD(p.lastVisit)):'No visits yet'}</span></button>`).join('')+(list.length>300?'<p class="muted">Showing the 300 most recent. Search to narrow down.</p>':'');
+  el.innerHTML=list.slice(0,300).map(p=>`<button class="pi" data-id="${h(p.id)}"><span class="av ${p.sex==='F'?'f':''}">${h((p.name||'?').trim().charAt(0).toUpperCase())}</span><span><b dir="auto">${h(p.name)}</b><span class="meta"><bdi>${h(ageTxt(p.dob))} · ${p.sex==='F'?'Girl':p.sex==='M'?'Boy':'Sex not set'}${p.phone?' · '+h(p.phone):''}</bdi></span></span><span class="lv">${p.lastVisit?`Last visit ${vcBadges(...vc(p))}<br>`+h(fmtD(p.lastVisit)):'No visits yet'}</span></button>`).join('')+(list.length>300?'<p class="muted">Showing the 300 most recent. Search to narrow down.</p>':'');
   el.querySelectorAll('.pi').forEach(b=>b.onclick=()=>go('patient',b.dataset.id));
 }
 
@@ -531,7 +534,7 @@ function renderPatient(){
    <div class="facts"><span class="big">${h(ageTxt(p.dob))}</span><span><b>Sex</b>${p.sex==='F'?'Female':p.sex==='M'?'Male':'<span style="color:var(--bad)">Not set</span> <button class="sx" data-sx="M">Boy</button><button class="sx" data-sx="F">Girl</button>'}</span><span><b>Born</b>${h(fmtD(p.dob))}</span>${p.phone?`<span><b>Phone</b>${h(p.phone)}</span>`:''}${p.address?`<span dir="auto"><b>City</b>${h(p.address)}</span>`:''}</div>
    <div class="facts"><span><b>Weight</b>${lw?h(lw.wt)+' kg <span class="muted">('+h(fmtD(lw.date))+')</span>':'—'}</span><span><b>Height</b>${lh?h(lh.ht)+' cm <span class="muted">('+h(fmtD(lh.date))+')</span>':'—'}</span><span><b>Visits</b>${visits.length}</span></div><div class="pnotes"><div class="pnl"><b>General Diagnosis</b>${rtEd('pp_genDx',p.genDx,'pn','Long-term diagnosis, e.g. bronchial asthma','data-pf="genDx"')}</div><div class="pnl"><b>Impression Note</b>${rtEd('pp_impression',p.impression,'pn','Anything that reminds you of this child: appearance, family, a memorable situation…','data-pf="impression"')}</div><span class="note" id="pnSaved"></span></div></div>
    <div class="row"><button class="btn ghost" id="bk">← Patients</button><button class="btn" id="ep">Edit profile</button><button class="btn pri" id="nv">+ New visit</button></div></div>
-  <div class="split"><section><div class="hh"><h2>Visit history${S.visLoaded&&visits.length?` <span class="vcb big" title="${visits.length} visits in total">T.${visits.length}</span>`:''}</h2><span class="muted" style="font-size:14px">Newest first</span><button class="lnk" id="exA">Expand all</button><button class="lnk" id="coA">Collapse all</button></div>
+  <div class="split"><section><div class="hh"><h2>Visit history${S.visLoaded&&visits.length?' '+vcBadges(visits.filter(v=>!isWA(v)).length,visits.filter(isWA).length,true):''}</h2><span class="muted" style="font-size:14px">Newest first</span><button class="lnk" id="exA">Expand all</button><button class="lnk" id="coA">Collapse all</button></div>
    <div class="vlist" id="vlist">${!S.visLoaded&&S.db?'<p class="muted">Loading visits…</p>':visits.length?visits.map(v=>visitCard(v,p)).join(''):'<div class="card empty"><h2>No visits yet</h2><p class="muted">Record today\'s visit to start the history.</p></div>'}</div></section>
    <section class="sticky"><div class="card gp" id="gp"></div></section></div>`;
   $('#vlist').scrollTop=keepScroll;
@@ -891,7 +894,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='16 Dec 2026 · cloud 7';
+const APPVER='16 Dec 2026 · cloud 8';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1250,11 +1253,11 @@ async function fbStart(){
     const so=$('#outBtn');if(so){so.hidden=false;so.title='Signed in as '+(u.email||'');so.onclick=async()=>{if(await dialog('Sign out?','<p>You will need your email and password to open the notebook again on this device.</p>',[['Cancel','',false],['Sign out','pri',true]]))FB.U.signOut(FB.auth)}}
     app.innerHTML='<div class="card empty"><p class="muted">Loading patients…</p></div>';
     const db=fbDB();await rxInit();startBackup(db);boot(db);setTimeout(()=>fbMigrateOffer(db),1500);setTimeout(()=>fbCounts(db),6000)})}
-async function fbCounts(db){try{const m=await db.doc('meta/counts').get();if(m.exists&&m.data().v===1)return;
-  const all=await db.fullLoad(true);if(!Object.keys(all).some(k=>k.startsWith('patients/')))return;const c={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId)c[v.patientId]=(c[v.patientId]||0)+1});
-  const up={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('patients/')&&v){const n=c[k.slice(9)]||0;if(v.visitCount!==n)up[k]={...v,visitCount:n}}});
+async function fbCounts(db){try{const m=await db.doc('meta/counts').get();if(m.exists&&m.data().v===2)return;
+  const all=await db.fullLoad(true);if(!Object.keys(all).some(k=>k.startsWith('patients/')))return;const c={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId){const x=c[v.patientId]=c[v.patientId]||[0,0];x[isWA(v)?1:0]++}});
+  const up={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('patients/')&&v){const [t,w]=c[k.slice(9)]||[0,0];if(v.visitCount!==t||v.waCount!==w)up[k]={...v,visitCount:t,waCount:w}}});
   if(Object.keys(up).length)await db.load(up,true,()=>{});Object.entries(up).forEach(([k,v])=>S.patients.set(k.slice(9),v));
-  await db.doc('meta/counts').set({v:1,at:Date.now()});if(S.view==='list')renderList()}catch(e){console.warn('counts',e)}}
+  await db.doc('meta/counts').set({v:2,at:Date.now()});if(S.view==='list')renderList()}catch(e){console.warn('counts',e)}}
 
 /* first time in the cloud: offer to upload the records already saved on this computer */
 async function fbMigrateOffer(db){try{
