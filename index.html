@@ -70,6 +70,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
  header:not(.open) .hb:not(#hdrT){display:none}
  header.open .bar{padding-bottom:10px}
  main{padding:12px 10px 24px}
+ .hh>.muted{display:none}
  .form{padding:14px}
 }
 .actions{position:static!important;padding:10px 0 0!important;margin-top:12px!important;align-items:center}
@@ -103,8 +104,9 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 /* delete visit */
 .v{position:relative}
 .vh{padding-inline-end:52px!important}
-.lv .vc{display:block;font-size:12px;color:var(--mute);opacity:.85;margin-top:2px}
-.vcn{font-weight:400;color:var(--mute);font-size:.8em}
+.vcb{display:inline-flex;align-items:center;justify-content:center;min-width:2.3em;height:2.3em;padding:0 4px;border-radius:999px;border:1.5px solid currentColor;font-size:11px;font-weight:600;line-height:1;vertical-align:middle;margin-inline-start:4px;opacity:.8;box-sizing:border-box}
+.vcb.big{font-size:13px;color:var(--acc);opacity:1;margin-inline-start:6px}
+.hh{flex-wrap:wrap}.hh>h2{white-space:nowrap;display:inline-flex;align-items:center;flex:1 0 auto!important}
 .vx{position:absolute;top:12px;inset-inline-end:12px;width:32px;height:32px;min-height:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .v .vh .chev{margin-inline-end:0}
 /* patient notes inside a visit */
@@ -506,7 +508,7 @@ function fillList(){
   const el=$('#plist');
   if(!S.patients.size){el.innerHTML=`<div class="card empty"><h2>No patients yet</h2><p class="muted">Register the first child to start their notebook.</p><button class="btn pri" id="np3">+ New patient</button></div>`;$('#np3').onclick=()=>go('patientForm',null);return}
   if(!list.length){el.innerHTML='<div class="card empty"><h2>No match</h2><p class="muted">Check the spelling, or search by phone number.</p></div>';return}
-  el.innerHTML=list.slice(0,300).map(p=>`<button class="pi" data-id="${h(p.id)}"><span class="av ${p.sex==='F'?'f':''}">${h((p.name||'?').trim().charAt(0).toUpperCase())}</span><span><b dir="auto">${h(p.name)}</b><span class="meta"><bdi>${h(ageTxt(p.dob))} · ${p.sex==='F'?'Girl':p.sex==='M'?'Boy':'Sex not set'}${p.phone?' · '+h(p.phone):''}</bdi></span></span><span class="lv">${p.lastVisit?'Last visit<br>'+h(fmtD(p.lastVisit)):'No visits yet'}${vc(p)?`<span class="vc">${vc(p)} visit${vc(p)===1?'':'s'}</span>`:''}</span></button>`).join('')+(list.length>300?'<p class="muted">Showing the 300 most recent. Search to narrow down.</p>':'');
+  el.innerHTML=list.slice(0,300).map(p=>`<button class="pi" data-id="${h(p.id)}"><span class="av ${p.sex==='F'?'f':''}">${h((p.name||'?').trim().charAt(0).toUpperCase())}</span><span><b dir="auto">${h(p.name)}</b><span class="meta"><bdi>${h(ageTxt(p.dob))} · ${p.sex==='F'?'Girl':p.sex==='M'?'Boy':'Sex not set'}${p.phone?' · '+h(p.phone):''}</bdi></span></span><span class="lv">${p.lastVisit?`Last visit${vc(p)?` <span class="vcb" title="${vc(p)} visits in total">T.${vc(p)}</span>`:''}<br>`+h(fmtD(p.lastVisit)):'No visits yet'}</span></button>`).join('')+(list.length>300?'<p class="muted">Showing the 300 most recent. Search to narrow down.</p>':'');
   el.querySelectorAll('.pi').forEach(b=>b.onclick=()=>go('patient',b.dataset.id));
 }
 
@@ -529,7 +531,7 @@ function renderPatient(){
    <div class="facts"><span class="big">${h(ageTxt(p.dob))}</span><span><b>Sex</b>${p.sex==='F'?'Female':p.sex==='M'?'Male':'<span style="color:var(--bad)">Not set</span> <button class="sx" data-sx="M">Boy</button><button class="sx" data-sx="F">Girl</button>'}</span><span><b>Born</b>${h(fmtD(p.dob))}</span>${p.phone?`<span><b>Phone</b>${h(p.phone)}</span>`:''}${p.address?`<span dir="auto"><b>City</b>${h(p.address)}</span>`:''}</div>
    <div class="facts"><span><b>Weight</b>${lw?h(lw.wt)+' kg <span class="muted">('+h(fmtD(lw.date))+')</span>':'—'}</span><span><b>Height</b>${lh?h(lh.ht)+' cm <span class="muted">('+h(fmtD(lh.date))+')</span>':'—'}</span><span><b>Visits</b>${visits.length}</span></div><div class="pnotes"><div class="pnl"><b>General Diagnosis</b>${rtEd('pp_genDx',p.genDx,'pn','Long-term diagnosis, e.g. bronchial asthma','data-pf="genDx"')}</div><div class="pnl"><b>Impression Note</b>${rtEd('pp_impression',p.impression,'pn','Anything that reminds you of this child: appearance, family, a memorable situation…','data-pf="impression"')}</div><span class="note" id="pnSaved"></span></div></div>
    <div class="row"><button class="btn ghost" id="bk">← Patients</button><button class="btn" id="ep">Edit profile</button><button class="btn pri" id="nv">+ New visit</button></div></div>
-  <div class="split"><section><div class="hh"><h2>Visit history${S.visLoaded?` <span class="vcn">(${visits.length})</span>`:''}</h2><span class="muted" style="font-size:14px">Newest first</span><button class="lnk" id="exA">Expand all</button><button class="lnk" id="coA">Collapse all</button></div>
+  <div class="split"><section><div class="hh"><h2>Visit history${S.visLoaded&&visits.length?` <span class="vcb big" title="${visits.length} visits in total">T.${visits.length}</span>`:''}</h2><span class="muted" style="font-size:14px">Newest first</span><button class="lnk" id="exA">Expand all</button><button class="lnk" id="coA">Collapse all</button></div>
    <div class="vlist" id="vlist">${!S.visLoaded&&S.db?'<p class="muted">Loading visits…</p>':visits.length?visits.map(v=>visitCard(v,p)).join(''):'<div class="card empty"><h2>No visits yet</h2><p class="muted">Record today\'s visit to start the history.</p></div>'}</div></section>
    <section class="sticky"><div class="card gp" id="gp"></div></section></div>`;
   $('#vlist').scrollTop=keepScroll;
@@ -889,7 +891,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='16 Dec 2026 · cloud 6';
+const APPVER='16 Dec 2026 · cloud 7';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
