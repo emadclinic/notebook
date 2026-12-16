@@ -120,6 +120,40 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .pnotes .rt:focus{box-shadow:none}
 
 /* bookings */
+.bk [hidden]{display:none!important}
+.callg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 2px 8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+.dot.g{background:#43a047}.dot.o{background:#fb8c00}.dot.r{background:#e53935}.dot.x{background:#9e9e9e}
+.calm{margin:10px 0 18px}.calm h2{margin:0 0 8px;font-size:20px}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{font-size:11px;color:var(--mute);text-align:center;padding:2px 0}
+.cd{all:unset;box-sizing:border-box;min-height:74px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;cursor:pointer;position:relative}
+.cd.e{border:0;background:transparent;cursor:default}.cd.e .dn{opacity:.35}
+.cd .dn{font-size:12px;font-weight:700;align-self:flex-start;margin-inline-start:4px}
+.cd .cc{white-space:nowrap;min-width:34px;height:34px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;background:#43a047;line-height:1;box-sizing:border-box}
+.cd .cc small{font-size:10px;font-weight:600;opacity:.9}
+.cd.lo .cc{background:#fb8c00}.cd.lr .cc,.cd .cc.r{background:#e53935}
+.cd .cm{font-size:10px;color:var(--mute);white-space:nowrap}
+.cd.lx{background:light-dark(#eeeeee,#2a2a2a)}.cd .clz{font-size:11px;color:#757575;font-weight:700;margin-top:6px}
+.cd.past{opacity:.55}.cd.td{outline:3px solid var(--acc);outline-offset:-2px}
+.cd:not(.e):hover{border-color:var(--acc)}
+.slots .slot{border-style:dashed;border-inline-start:6px dashed var(--line);background:transparent}
+.slot .bkn{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.slotb{all:unset;cursor:pointer;color:var(--mute);font-weight:600;grid-column:2/-1}
+.capl{margin:10px 2px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.capl .full{color:#e53935}.capb{display:inline-flex;gap:4px;margin-inline-start:6px}
+.ro.cl{background:light-dark(#eeeeee,#2a2a2a);border-color:#9e9e9e}
+.wko{display:flex;flex-wrap:wrap;gap:6px 12px}.wko label,.cll label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
+.cll{display:grid;gap:4px;margin-bottom:8px}.clad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.clad>div:last-child{grid-column:1/-1}
+@media(max-width:700px){.cg{gap:3px}.cd{min-height:64px}.cd .cc{min-width:30px;height:28px;font-size:13px;padding:0 3px}.cd .cc small{font-size:9px}.cd .cm{font-size:8.5px;letter-spacing:-.2px}}
+
+.kinds2{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:rtl;align-items:start}
+.kcol{display:grid;gap:6px}
+.kinds2 .kc span{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px}
+.kinds2 .kc{display:block}.kinds2 .kc small{font-weight:700;opacity:.8;direction:ltr;font-size:13px}
+.prz2{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:rtl;align-items:start}
+.prz2 .prz label{grid-template-columns:1fr;gap:3px;background:var(--kb);border-radius:8px;padding:6px 8px}
+.prz2 .pk{color:var(--kf);font-weight:700;font-size:13px}.prz2 input{min-height:34px;text-align:center}
+.dlg{max-width:560px}
+
 .bksr{position:relative;margin:0 0 12px}.bksr input{width:100%}
 .sres{display:grid;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden}
 .sres button{all:unset;cursor:pointer;padding:10px 12px;border-bottom:1px solid var(--line)}.sres button:hover{background:var(--bg)}
@@ -135,7 +169,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d32f2f;color:#fff;font-size:12px;font-weight:700;margin-inline-start:4px}
 .bdg[hidden],.bdg:empty{display:none}
 .btn.sm{min-height:38px;padding:0 12px;font-size:15px}
-.bkh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bkh h1{margin:0 8px 0 0}
+.bkh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bkh h1{margin:0 0 0 8px}
 .bkd{display:flex;gap:6px;align-items:center;position:relative}.bkdate b{margin-inline-end:6px}
 .bkl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .bki{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--kf);border-radius:12px;padding:10px 12px}
@@ -172,7 +206,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 <button class="hb" id="bkBtn" hidden>Backup settings</button>
 <button class="hb" id="rsBtn" hidden title="Restore a backup file or update from Notion">⤓ Restore</button>
 <button class="hb" id="setBtn" aria-label="Security settings">Security</button>
-<button class="hb" id="bkgBtn" hidden>📅 Bookings <span class="bdg" id="bkgN" hidden></span></button>
+<button class="hb" id="bkgBtn" hidden>📅 الحجز <span class="bdg" id="bkgN" hidden></span></button>
 <button class="hb" id="quickRx" title="Quick prescription (no patient file)" aria-label="Quick prescription" style="padding:6px 10px;font-size:18px;min-width:0">💊</button>
 <button class="hb" id="lockBtn" hidden>Lock</button>
 <button class="hb" id="outBtn" hidden>Sign out</button>
@@ -433,7 +467,7 @@ const arN=t=>String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,
   .replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\s+/g,' ').trim();
 /* dd/mm/yyyy date box: visible text + hidden ISO value (id) + calendar button */
 const isoDmy=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):'';
-const dmyField=(id,iso)=>`<div class="dobw"><input id="${id}_t" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="${h(isoDmy(iso))}"><button type="button" class="dobc" id="${id}_c" title="Pick from calendar" aria-label="Pick from calendar">📅</button><input type="hidden" id="${id}" value="${h(iso||'')}"><input id="${id}_p" class="dobp" type="date" max="${today()}" tabindex="-1" aria-hidden="true"></div>`;
+const dmyField=(id,iso,future)=>`<div class="dobw"><input id="${id}_t" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="${h(isoDmy(iso))}"><button type="button" class="dobc" id="${id}_c" title="Pick from calendar" aria-label="Pick from calendar">📅</button><input type="hidden" id="${id}" value="${h(iso||'')}"><input id="${id}_p" class="dobp" type="date" ${future?(typeof isSec==='function'&&isSec()?`min="${today()}"`:''):`max="${today()}"`} tabindex="-1" aria-hidden="true"></div>`;
 function dmyMask(d,ev){let t=d.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[.\-\s]/g,'/');
   if(ev.inputType&&!ev.inputType.startsWith('delete')){const g=t.replace(/[^\d]/g,'');const pr=t.split('/');if(pr.length===1&&g.length>2)t=g.slice(0,2)+'/'+g.slice(2,4)+(g.length>4?'/'+g.slice(4,8):'');else if(pr.length===1&&g.length===2)t=g+'/';else if(pr.length===2&&pr[1].length===2&&!/\/$/.test(t))t=t+'/'}
   d.value=t.slice(0,10)}
@@ -533,7 +567,8 @@ function render(){
   if(S.view==='patientForm')return renderPatientForm();
   if(S.view==='visitForm')return renderVisitForm();
   if(S.view==='sexTool')return renderSexTool();
-  if(S.view==='bookings')return renderBookings();
+  if(S.view==='bookings')return renderCal();
+  if(S.view==='bookDay')return renderBookDay();
   if(S.view==='bookForm')return renderBookForm();
   if(S.view==='bookLog')return renderBookLog();
 }
@@ -944,7 +979,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='16 Dec 2026 · cloud 10';
+const APPVER='16 Dec 2026 · cloud 13';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1215,11 +1250,20 @@ const KINDS=[
  ['كشف معقد جديد مستعجل','#fde0dc','#b3261e'],['كشف معقد قديم مستعجل','#fde0dc','#b3261e'],['كشف عادى مستعجل','#fce4ec','#ad1457'],
  ['كشف معقد جديد','#f3e5f5','#6a1b9a'],['كشف معقد قديم','#f3e5f5','#6a1b9a'],['كشف عادى جديد','#e3f2fd','#1565c0'],
  ['كشف عادى قديم','#e3f2fd','#1565c0'],['إعادة معقدة','#e8f5e9','#2e7d32'],['إعادة عادية','#e1f5fe','#0277bd']];
+const KCOLS=[['كشف معقد جديد مستعجل','كشف معقد قديم مستعجل','كشف معقد جديد','كشف معقد قديم','إعادة معقدة'],['كشف عادى مستعجل','كشف عادى جديد','كشف عادى قديم','إعادة عادية']];
 const KDEF={'إعادة معقدة':450,'كشف معقد جديد':850,'كشف معقد قديم مستعجل':1150,'كشف عادى مستعجل':850};
 const kCol=k=>KINDS.find(x=>x[0]===k)||['', '#eef2f6','#334'];
 const kType=k=>/مستعجل/.test(k)?'Urgent Visit':/إعادة/.test(k)?'Follow-up':/جديد/.test(k)?'New Visit':'Routine Checkup';
-const B={date:today(),list:[],log:[],cfg:{prices:{...KDEF}},unsub:null,lunsub:null,seen:0,dir:new Map(),showX:false,edit:null};
+const B={date:today(),list:[],log:[],cfg:{prices:{...KDEF},cap:7,weekOff:[],closed:{},capDay:{}},stats:{},unsub:null,lunsub:null,seen:0,dir:new Map(),showX:false,edit:null};
 const isSec=()=>S.role==='sec';
+const kCat=k=>/مستعجل/.test(k||'')?'m':/إعادة/.test(k||'')?'a':'j';
+const wDay=d=>new Date(d+'T12:00').getDay();
+const WD=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const closedWhy=d=>{if((B.cfg.weekOff||[]).includes(wDay(d)))return 'راحة أسبوعية';const c=(B.cfg.closed||{})[d];return c!=null?(c||'إجازة'):null};
+const capOf=d=>{const v=(B.cfg.capDay||{})[d];return v!=null?+v:(+B.cfg.cap||0)};
+async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
+  B.stats[d]=st;await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
+async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
 const dayName=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){return ''}};
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
@@ -1232,45 +1276,48 @@ const waText=a=>`السلام عليكم\nمعكم عيادة دكتور/ عما
 const waLink=a=>`https://wa.me/${waNum(a.phone)}?text=${encodeURIComponent(waText(a))}`;
 const qOnce=(c,f,v)=>new Promise(res=>{let u=null,done=false;try{u=S.db.collection(c).where(f,'==',v).onSnapshot(sn=>{if(done)return;done=true;res(sn.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u&&u()}catch(e){}},0)},()=>{if(!done){done=true;res([])}})}catch(e){res([])}});
 const phoneKey=t=>{const d=arN(t).replace(/\D/g,'');return d.length>=10?d.slice(-10):d};
-async function bkCfg(){try{const s=await S.db.doc('bookingConfig/main').get();if(s.exists&&s.data().prices)B.cfg={...B.cfg,...s.data(),prices:{...KDEF,...s.data().prices}}}catch(e){}}
+async function bkCfg(){if(B.cfgSub)return;try{B.cfgSub=S.db.collection('bookingConfig').onSnapshot(sn=>{const d=sn.docs.find(x=>x.id==='main');if(d){const v=d.data();B.cfg={...B.cfg,...v,prices:{...KDEF,...(v.prices||{})},cap:v.cap??7,weekOff:v.weekOff||[],closed:v.closed||{},capDay:v.capDay||{}}}
+  if(S.view==='bookings')drawCal();if(S.view==='bookDay')drawBookings()},e=>console.warn(e))}catch(e){}}
 function bkSub(){
   if(B.unsub)try{B.unsub()}catch(e){}if(B.lunsub)try{B.lunsub()}catch(e){}
   B.list=[];B.loaded=false;const d=B.date;
-  B.unsub=S.db.collection('appointments').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.list=sn.docs.map(x=>({...x.data(),id:x.id}));B.loaded=true;if(S.view==='bookings')drawBookings()},e=>{console.error(e);if(isSec()&&/permission/i.test(e.code||e.message||'')){secGone();return}toast('Could not load bookings',true)});
-  if(!isSec())B.lunsub=S.db.collection('bookingLog').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.log=sn.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.at-a.at);bkBadge();if(S.view==='bookings')drawBookings();if(S.view==='bookLog')renderBookLog()},e=>console.warn(e));
+  B.unsub=S.db.collection('appointments').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.list=sn.docs.map(x=>({...x.data(),id:x.id}));B.loaded=true;if(S.view==='bookDay')drawBookings()},e=>{console.error(e);if(isSec()&&/permission/i.test(e.code||e.message||'')){secGone();return}toast('مقدرتش أحمّل الحجوزات',true)});
+  if(!isSec())B.lunsub=S.db.collection('bookingLog').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.log=sn.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.at-a.at);bkBadge();if(S.view==='bookDay')drawBookings();if(S.view==='bookLog')renderBookLog()},e=>console.warn(e));
 }
 function bkBadge(){const n=B.log.filter(l=>l.by==='sec'&&l.at>B.seen).length;const b=$('#bkgN');if(b){b.textContent=n||'';b.hidden=!n}}
 async function bkLogAdd(action,a,details){if(!S.db)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   try{await S.db.doc('bookingLog/'+id).set({at:Date.now(),date:a.date,by:isSec()?'sec':'dr',email:S.email||'',action,apptId:a.id,name:a.name||'',details:details||''})}catch(e){console.warn('log',e)}}
-async function bkSave(a){try{await S.db.doc('appointments/'+a.id).set({...a,dayMs:dayMs(a.date),phoneKey:phoneKey(a.phone||''),updatedAt:Date.now()});return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'Not allowed for this day':'Not saved — check the connection',true);return false}}
+async function bkSave(a){try{await S.db.doc('appointments/'+a.id).set({...a,dayMs:dayMs(a.date),phoneKey:phoneKey(a.phone||''),updatedAt:Date.now()});return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'مش مسموح في اليوم ده':'متحفظش — اتأكد من النت',true);return false}}
 const active=()=>B.list.filter(a=>!a.cancelled).sort((a,b)=>(a.order||0)-(b.order||0));
-function renderBookings(){
+function renderBookDay(){
   if(!canSee(B.date))B.date=today();
   if(B.subDate!==B.date||!B.unsub){B.subDate=B.date;bkSub()}
   const ed=canEdit(B.date),prevOk=canSee(addDays(B.date,-1));
-  app.innerHTML=`<div class="bk">
-   <div class="bkh"><h1>Bookings</h1>
-    <div class="bkd"><button class="btn sec sm" id="bkPrev" aria-label="Previous day" ${prevOk?'':'disabled'}>‹</button>
+  app.innerHTML=`<div class="bk" dir="rtl">
+   <div class="bkh"><button class="btn sec sm" id="bkCal">📅 الكالندر</button>
+    <div class="bkd"><button class="btn sec sm" id="bkPrev" aria-label="اليوم اللي قبله" ${prevOk?'':'disabled'}><span dir="ltr">→</span></button>
      <button class="btn sec sm bkdate" id="bkPick"><b>${h(isoDmy(B.date))}</b> <span dir="rtl">${h(dayName(B.date))}</span></button><input type="date" id="bkDateP" class="dobp" tabindex="-1" aria-hidden="true" ${isSec()?`min="${secMin()}"`:''}>
-     <button class="btn sec sm" id="bkNext" aria-label="Next day">›</button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">Today</button>':''}</div>
+     <button class="btn sec sm" id="bkNext" aria-label="اليوم اللي بعده"><span dir="ltr">←</span></button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">النهارده</button>':''}</div>
     <span class="sp"></span>
-    ${isSec()?'':`<button class="btn sec sm" id="bkLogB">🕘 Changes <span class="bdg" id="bkLogN"></span></button><button class="btn ghost sm" id="bkSet">⚙︎</button>`}
-    ${ed?'<button class="btn pri" id="bkAdd">+ Add booking</button>':''}</div>
-   <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 Search a patient — see past bookings, book again" dir="auto" autocomplete="off"><div id="bkRes"></div></div>
-   ${ed?'':'<p class="ro">👁 Past day — view only</p>'}
+    ${isSec()?'':`<button class="btn sec sm" id="bkLogB">🕘 التعديلات <span class="bdg" id="bkLogN"></span></button>`}
+    <button class="btn pri" id="bkAdd" hidden>+ حجز جديد</button></div>
+   <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="auto" autocomplete="off"><div id="bkRes"></div></div>
+   ${ed?'':'<p class="ro">👁 يوم فات — عرض بس من غير تعديل</p>'}
+   ${closedWhy(B.date)?`<p class="ro cl">🔒 العيادة مغلقة في اليوم ده — ${h(closedWhy(B.date))}</p>`:''}
    <div id="bkBody"></div></div>`;
-  $('#bkPrev').onclick=()=>{if(prevOk){B.date=addDays(B.date,-1);renderBookings()}};$('#bkNext').onclick=()=>{B.date=addDays(B.date,1);renderBookings()};
-  if($('#bkToday'))$('#bkToday').onclick=()=>{B.date=today();renderBookings()};
-  $('#bkPick').onclick=()=>{const p=$('#bkDateP');p.value=B.date;try{p.showPicker()}catch(e){p.click()}};$('#bkDateP').onchange=e=>{const v=e.target.value;if(v){if(!canSee(v)){toast('Only the last two weeks can be shown',true);return}B.date=v;renderBookings()}};
+  $('#bkPrev').onclick=()=>{if(prevOk){B.date=addDays(B.date,-1);renderBookDay()}};$('#bkNext').onclick=()=>{B.date=addDays(B.date,1);renderBookDay()};$('#bkCal').onclick=()=>go('bookings');
+  if($('#bkToday'))$('#bkToday').onclick=()=>{B.date=today();renderBookDay()};
+  $('#bkPick').onclick=()=>{const p=$('#bkDateP');p.value=B.date;try{p.showPicker()}catch(e){p.click()}};$('#bkDateP').onchange=e=>{const v=e.target.value;if(v){if(!canSee(v)){toast('متاح عرض آخر أسبوعين بس',true);return}B.date=v;renderBookDay()}};
   if($('#bkAdd'))$('#bkAdd').onclick=()=>{B.edit=null;B.prefill=null;go('bookForm')};
   bkSearchWire();
-  if($('#bkLogB')){$('#bkLogB').onclick=()=>go('bookLog');$('#bkSet').onclick=bkSettings}
+  if($('#bkLogB'))$('#bkLogB').onclick=()=>go('bookLog');
   drawBookings();
 }
 function drawBookings(){
   const el=$('#bkBody');if(!el)return;
-  if(!B.loaded){el.innerHTML='<p class="muted">Loading bookings…</p>';return}
-  const L=active(),X=B.list.filter(a=>a.cancelled),ed=canEdit(B.date);
+  if(!B.loaded){el.innerHTML='<p class="muted">جاري تحميل الحجوزات…</p>';return}
+  const L=active(),X=B.list.filter(a=>a.cancelled),ed=canEdit(B.date),why=closedWhy(B.date),cap=capOf(B.date),free=Math.max(0,cap-L.length);
+  const canAdd=ed&&(!isSec()||(!why&&free>0));const ab=$('#bkAdd');if(ab)ab.hidden=!canAdd;
   const sum=L.reduce((s,a)=>s+(+a.fee||0),0),got=L.filter(a=>a.arrived).reduce((s,a)=>s+(+a.fee||0),0);
   const unl=isSec()?[]:L.filter(a=>!a.patientId);
   const n=B.log.filter(l=>l.by==='sec'&&l.at>B.seen).length;const lb=$('#bkLogN');if(lb){lb.textContent=n||'';lb.hidden=!n}
@@ -1279,28 +1326,35 @@ function drawBookings(){
       <span class="bkn">${i+1}</span>
       <div class="bkm"><button class="bkname" data-open="${h(a.id)}" dir="auto">${h(a.name||'—')}</button>
         <span class="bkk">${h(a.kind||'')}</span>
-        <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?'<span class="ok">✓ file</span>':(!isSec()&&!a.patientId?'<span class="nw">new</span>':'')].filter(Boolean).join(' · ')}</span>
+        <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?'<span class="ok">✓ له ملف</span>':(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
         ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}</div>
       <div class="bkr"><span class="fee">${a.fee===''||a.fee==null?'—':money(a.fee)}</span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
         <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
-        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="WhatsApp reminder" aria-label="Send WhatsApp reminder">${WA_SVG}</a>`:''}
-        ${ed?`<span class="bka"><button class="ib" data-mv="-1" title="Move up" ${i?'':'disabled'}>↑</button><button class="ib" data-mv="1" title="Move down" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-ed title="Edit">✎</button><button class="ib x" data-cx title="Cancel booking">✕</button></span>`:''}</div></li>`}).join('')}</ol>`
-     :`<div class="card empty"><h2>No bookings for this day</h2>${ed?'<p class="muted">Press “+ Add booking”.</p>':''}</div>`}
-   <div class="bkt"><span><b>${L.length}</b> booked</span><span><b>${L.filter(a=>a.arrived).length}</b> arrived</span><span><b>${L.filter(a=>a.done).length}</b> done</span><span>Total <b>${money(sum)}</b></span><span>Arrived <b>${money(got)}</b></span></div>
-   ${unl.length?`<button class="btn sec" id="bkMk">➕ Make patient files for ${unl.length} new case${unl.length>1?'s':''}</button>`:''}
-   ${X.length?`<details class="bkx"><summary>Cancelled (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>Restore</button>':''}</div>`).join('')}</details>`:''}`;
+        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="رسالة تذكير واتساب" aria-label="رسالة تذكير واتساب">${WA_SVG}</a>`:''}
+        ${ed?`<span class="bka"><button class="ib" data-mv="-1" title="لفوق" ${i?'':'disabled'}>↑</button><button class="ib" data-mv="1" title="لتحت" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-ed title="تعديل">✎</button><button class="ib x" data-cx title="إلغاء الحجز">✕</button></span>`:''}</div></li>`}).join('')}</ol>`
+     :''}
+   ${ed&&!why&&free?`<ol class="bkl slots" start="${L.length+1}">${Array.from({length:free},(_,k)=>`<li class="bki slot"><span class="bkn">${L.length+k+1}</span><button class="slotb" data-slot>خانة فاضية — اضغط للحجز</button></li>`).join('')}</ol>`:''}
+   ${!L.length&&(!ed||why||!free)?`<div class="card empty"><h2>مفيش حجوزات في اليوم ده</h2></div>`:''}
+   <div class="capl">الخانات: <b>${L.length}</b> من <b>${cap}</b>${free?` · فاضي <b>${free}</b>`:' · <b class="full">اليوم كامل</b>'}
+     ${isSec()?(!free&&ed&&!why?'<span class="muted"> — كلّم الدكتور لو محتاج خانة زيادة</span>':''):`<span class="capb"><button class="ib" id="capMinus" title="شيل خانة">−</button><button class="ib" id="capPlus" title="زود خانة">+</button></span>`}</div>
+   <div class="bkt"><span>محجوز <b>${L.length}</b></span><span>حضر <b>${L.filter(a=>a.arrived).length}</b></span><span>تم <b>${L.filter(a=>a.done).length}</b></span><span>الإجمالي <b>${money(sum)}</b></span><span>اللي حضروا <b>${money(got)}</b></span></div>
+   ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
+   ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
     li.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>bkMove(a,+b.dataset.mv));
     if(!li.querySelector('[data-ed]')){li.querySelector('[data-open]').onclick=()=>{if(!isSec())openFromBooking(a)};return}
     li.querySelector('[data-ed]').onclick=()=>{B.edit=a.id;B.prefill=null;go('bookForm')};
-    li.querySelector('[data-cx]').onclick=async()=>{if(!(await dialog('Cancel this booking?',`<p dir="auto">${h(a.name)} — ${h(a.kind||'')}</p><p class="muted">It moves to “Cancelled” at the bottom and can be restored.</p>`,[['Keep','',false],['Cancel booking','pri',true]])))return;
-      const na={...a,cancelled:true};if(await bkSave(na))bkLogAdd('cancel',na,'')};
+    li.querySelector('[data-cx]').onclick=async()=>{if(!(await dialog('إلغاء الحجز ده؟',`<div dir="rtl"><p>${h(a.name)} — ${h(a.kind||'')}</p><p class="muted">هيتنقل لقسم «الملغي» تحت، وممكن يترجع.</p></div>`,[['رجوع','',false],['إلغاء الحجز','pri',true]])))return;
+      const na={...a,cancelled:true};if(await bkSave(na)){bkLogAdd('cancel',na,'');bkStats(na.date)}};
     li.querySelector('[data-open]').onclick=()=>{if(isSec()){B.edit=a.id;B.prefill=null;go('bookForm')}else openFromBooking(a)}});
   el.querySelectorAll('.bkxi [data-rs]').forEach(b=>b.onclick=async()=>{const a=B.list.find(x=>x.id===b.closest('.bkxi').dataset.id);if(!a)return;
-    const L2=active();const na={...a,cancelled:false,order:(L2.length?Math.max(...L2.map(x=>x.order||0)):0)+1};if(await bkSave(na))bkLogAdd('restore',na,'')});
-  if($('#bkMk'))$('#bkMk').onclick=async()=>{let c=0;for(const a of unl){if(await bkPatient(a,true))c++}toast(c+' patient file'+(c===1?'':'s')+' ready')};
+    const L2=active();if(isSec()&&L2.length>=capOf(a.date)){toast('اليوم كامل — كلّم الدكتور لو محتاج خانة زيادة',true);return}const na={...a,cancelled:false,order:(L2.length?Math.max(...L2.map(x=>x.order||0)):0)+1};if(await bkSave(na)){bkLogAdd('restore',na,'');bkStats(na.date)}});
+  el.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{B.edit=null;B.prefill=null;go('bookForm')});
+  if($('#capPlus')){$('#capPlus').onclick=async()=>{const cd={...(B.cfg.capDay||{})};cd[B.date]=cap+1;await bkCfgSave({capDay:cd});drawBookings()};
+    $('#capMinus').onclick=async()=>{if(cap<=L.length){toast('مينفعش أقل من عدد المحجوزين',true);return}const cd={...(B.cfg.capDay||{})};cd[B.date]=cap-1;if(cd[B.date]===+B.cfg.cap)delete cd[B.date];await bkCfgSave({capDay:cd});drawBookings()}}
+  if($('#bkMk'))$('#bkMk').onclick=async()=>{let c=0;for(const a of unl){if(await bkPatient(a,true))c++}toast(c+' ملف جاهز')};
 }
 async function bkMove(a,dir){const L=active();const i=L.findIndex(x=>x.id===a.id),j=i+dir;if(j<0||j>=L.length)return;const b=L[j];
   const oa=a.order||i+1,ob=b.order||j+1;const na={...a,order:ob},nb={...b,order:oa===ob?ob-dir:oa};
@@ -1312,40 +1366,76 @@ function bkSearchWire(){const q=$('#bkQ'),R=$('#bkRes');if(!q)return;let t=null;
     const m=src.filter(p=>{const n=arN(p.name);return n.includes(v)||n.replace(/ /g,'').includes(vs)||(dig.length>=6&&phoneKey(p.phone||'').includes(dig))}).slice(0,8);
     let extra=[];if(dig.length>=10){extra=(await qOnce('appointments','phoneKey',dig.slice(-10))).filter(a=>!a.patientId)}
     const ex=[];const seen=new Set();extra.forEach(a=>{const k=arN(a.name);if(!seen.has(k)){seen.add(k);ex.push(a)}});
-    R.innerHTML=(m.length||ex.length)?`<div class="sres">${m.map(p=>`<button type="button" data-p="${h(p.id)}"><b dir="auto">${h(p.name)}</b> <span class="muted" dir="ltr">${[p.dob?h(ageTxt(p.dob)):'',h(p.phone||''),h(p.address||'')].filter(Boolean).join(' · ')}</span></button>`).join('')}${ex.map(a=>`<button type="button" data-ph="${h(a.phoneKey||phoneKey(a.phone))}" data-n="${h(a.name)}"><b dir="auto">${h(a.name)}</b> <span class="muted" dir="ltr">${h(a.phone||'')} · booked before</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 2px">No patient found.</p>';
+    R.innerHTML=(m.length||ex.length)?`<div class="sres">${m.map(p=>`<button type="button" data-p="${h(p.id)}"><b dir="auto">${h(p.name)}</b> <span class="muted" dir="ltr">${[p.dob?h(ageTxt(p.dob)):'',h(p.phone||''),h(p.address||'')].filter(Boolean).join(' · ')}</span></button>`).join('')}${ex.map(a=>`<button type="button" data-ph="${h(a.phoneKey||phoneKey(a.phone))}" data-n="${h(a.name)}"><b dir="auto">${h(a.name)}</b> <span class="muted" dir="ltr">${h(a.phone||'')} · حجز قبل كده</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 2px">مفيش مريض بالاسم ده.</p>';
     R.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>bkHistory(src.find(x=>x.id===b.dataset.p)));
     R.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const a=extra.find(x=>(x.phoneKey||phoneKey(x.phone))===b.dataset.ph&&x.name===b.dataset.n);bkHistory(null,a)})},250)}}
-async function bkHistory(p,a0){const R=$('#bkRes');if(!R)return;R.innerHTML='<p class="muted">Loading…</p>';
+async function bkHistory(p,a0){const R=$('#bkRes');if(!R)return;R.innerHTML='<p class="muted">جاري التحميل…</p>';
   let L=[];if(p)L=await qOnce('appointments','patientId',p.id);const pk=phoneKey((p&&p.phone)||(a0&&a0.phone)||'');
   if(pk.length>=10){const L2=await qOnce('appointments','phoneKey',pk);L2.forEach(x=>{if(!L.some(y=>y.id===x.id)&&(!x.patientId||(p&&x.patientId===p.id))&&(!p||arN(x.name).replace(/ /g,'')===arN(p.name).replace(/ /g,'')||!x.patientId))L.push(x)})}
   L.sort((x,y)=>y.date.localeCompare(x.date));const last=L.find(x=>!x.cancelled)||L[0];
   const who=p?{patientId:p.id,name:p.name,dob:p.dob||'',phone:p.phone||'',city:p.address||''}:{patientId:null,name:a0.name,dob:a0.dob||'',phone:a0.phone||'',city:a0.city||''};
   const paid=L.filter(x=>!x.cancelled).reduce((s,x)=>s+(+x.fee||0),0);
-  R.innerHTML=`<div class="hist card"><div class="row" style="justify-content:space-between;margin:0"><b dir="auto" style="font-size:17px">${h(who.name)}</b><button type="button" class="lnk" id="hsX">✕ Close</button></div>
+  R.innerHTML=`<div class="hist card" dir="rtl"><div class="row" style="justify-content:space-between;margin:0"><b dir="auto" style="font-size:17px">${h(who.name)}</b><button type="button" class="lnk" id="hsX">✕ قفل</button></div>
     <p class="muted" style="margin:2px 0 8px" dir="ltr">${[who.dob?h(ageTxt(who.dob)):'',h(who.phone),h(who.city)].filter(Boolean).join(' · ')}</p>
-    ${L.length?`<table class="htab"><thead><tr><th>Day</th><th>Type</th><th>Paid</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.cancelled?'cx':''}"><td dir="ltr">${h(isoDmy(x.date))}</td><td dir="rtl"><span class="bkk" style="--kb:${kCol(x.kind)[1]};--kf:${kCol(x.kind)[2]}">${h(x.kind||'')}</span>${x.cancelled?' <span class="muted">cancelled</span>':''}</td><td dir="ltr">${x.fee===''||x.fee==null?'—':money(x.fee)}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">${L.filter(x=>!x.cancelled).length} booking(s) · total paid ${money(paid)}</p>`:'<p class="muted">No bookings before.</p>'}
-    <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn pri" id="hsBook">+ Book again</button></div></div>`;
+    ${L.length?`<table class="htab"><thead><tr><th>اليوم</th><th>نوع الكشف</th><th>المبلغ</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.cancelled?'cx':''}"><td dir="ltr">${h(isoDmy(x.date))}</td><td dir="rtl"><span class="bkk" style="--kb:${kCol(x.kind)[1]};--kf:${kCol(x.kind)[2]}">${h(x.kind||'')}</span>${x.cancelled?' <span class="muted">ملغي</span>':''}</td><td dir="ltr">${x.fee===''||x.fee==null?'—':money(x.fee)}</td></tr>`).join('')}</tbody></table>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">${L.filter(x=>!x.cancelled).length} حجز · إجمالي المدفوع ${money(paid)} جنيه</p>`:'<p class="muted">مفيش حجوزات قبل كده.</p>'}
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn pri" id="hsBook">+ احجز تاني</button></div></div>`;
   $('#hsX').onclick=()=>{R.innerHTML='';$('#bkQ').value=''};
   $('#hsBook').onclick=()=>{B.edit=null;B.prefill={...who,kind:last?last.kind:''};go('bookForm')}}
 const WA_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.6c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1-.8.9-.9 1.1-.3.2-.6.1a7.7 7.7 0 0 1-3.8-3.3c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 6 6 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3z"/></svg>';
+
+/* ===== bookings calendar: today → 6 months ===== */
+const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function calMonths(){const cur=today().slice(0,7);const first=isSec()?secMin().slice(0,7):(B.calFrom||cur);const out=[];for(let m=first;m<=ymAdd(cur,6);m=ymAdd(m,1))out.push(m);return out}
+function calSub(){const ms=calMonths();B.calSubs=B.calSubs||{};
+  ms.forEach(ym=>{if(B.calSubs[ym])return;B.calSubs[ym]=S.db.collection('dayStats').where('ym','==',ym).onSnapshot(sn=>{sn.docs.forEach(d=>{B.stats[d.id]=d.data()});if(S.view==='bookings')drawCal()},e=>console.warn(e))})}
+async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;B.backfilling=true;
+  try{let all=[];if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>all.push(d.data()))}else if(S.db.dump){all=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}
+    const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0};st.n++;st[kCat(a.kind)]++});
+    for(const d in by){by[d].updatedAt=Date.now();B.stats[d]=by[d];await S.db.doc('dayStats/'+d).set(by[d])}
+    await bkCfgSave({statsV:2});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
+function renderCal(){calSub();calBackfill();
+  app.innerHTML=`<div class="bk" dir="rtl"><div class="bkh"><h1>الحجوزات</h1><span class="sp"></span>
+    ${isSec()?'':`<button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
+    <button class="btn pri" id="calToday">النهارده</button></div>
+    <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="auto" autocomplete="off"><div id="bkRes"></div></div>
+    <div class="callg"><span><i class="dot g"></i>فيه مكان</span><span><i class="dot o"></i>قرب يتملى</span><span><i class="dot r"></i>كامل</span><span><i class="dot x"></i>مغلق</span><span>ج جديد · ع إعادة · م مستعجل</span></div>
+    ${isSec()?'':'<button class="lnk" id="calPrev">↥ اعرض الشهر اللي قبله</button>'}
+    <div id="calBody"></div></div>`;
+  $('#calToday').onclick=()=>{B.date=today();go('bookDay')};
+  if($('#bkSet'))$('#bkSet').onclick=bkSettings;
+  if($('#calPrev'))$('#calPrev').onclick=()=>{B.calFrom=ymAdd(calMonths()[0],-1);calSub();drawCal()};
+  bkSearchWire();drawCal();
+  const t=$('.cd.td');if(t&&!B.calScrolled){B.calScrolled=true;setTimeout(()=>t.scrollIntoView({block:'center'}),50)}}
+function drawCal(){const el=$('#calBody');if(!el)return;const td=today(),mn=isSec()?secMin():'0000';
+  el.innerHTML=calMonths().map(ym=>{const [y,m]=ym.split('-').map(Number);const days=new Date(y,m,0).getDate();const lead=(new Date(y,m-1,1).getDay()+1)%7;
+    let cells='';for(let i=0;i<lead;i++)cells+='<div class="cd e"></div>';
+    for(let dd=1;dd<=days;dd++){const d=ym+'-'+String(dd).padStart(2,'0');if(d<mn){cells+=`<div class="cd e"><span class="dn">${dd}</span></div>`;continue}
+      const st=B.stats[d]||{n:0,j:0,a:0,m:0},why=closedWhy(d),cap=capOf(d),past=d<td;
+      const lvl=why?'x':st.n>=cap&&cap>0?'r':st.n>=cap*.7?'o':'g';
+      cells+=`<button class="cd ${past?'past':''} ${d===td?'td':''} l${lvl}" data-d="${d}" title="${h(WD[wDay(d)])} ${h(isoDmy(d))}">
+        <span class="dn">${dd}</span>${why?`<span class="clz">مغلق</span>${st.n?`<span class="cc r">${st.n}</span>`:''}`:(past&&!st.n?'':`<span class="cc" dir="ltr">${st.n}<small>/${cap}</small></span>`)}
+        ${st.n&&!why?`<span class="cm" dir="rtl">ج${st.j} ع${st.a} م${st.m}</span>`:''}</button>`}
+    return `<section class="calm"><h2>${MONTHS[m-1]} ${y}</h2><div class="cg">${['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'].map(w=>`<div class="cw">${w}</div>`).join('')}${cells}</div></section>`}).join('');
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{B.date=b.dataset.d;go('bookDay')})}
 /* add / edit booking */
 function renderBookForm(){
   const a=B.edit?B.list.find(x=>x.id===B.edit):null;const pf=!a&&B.prefill;const e=a||{date:canEdit(B.date)?B.date:today(),kind:'',name:'',dob:'',phone:'',city:'',fee:'',note:'',...(pf||{})};
   if(pf&&e.kind&&(e.fee===''||e.fee==null)){const f=B.cfg.prices[e.kind];e.fee=f!=null?f:''}
-  app.innerHTML=`<form class="card form" id="bf" novalidate autocomplete="off"><h2 style="margin:0 0 12px">${a?'Edit booking':'New booking'}</h2>
-   <label>Type of visit</label><div class="kinds">${KINDS.map(([k,bg,fg])=>`<label class="kc" style="--kb:${bg};--kf:${fg}"><input type="radio" name="bk_k" value="${h(k)}" ${e.kind===k?'checked':''}><span>${h(k)}</span></label>`).join('')}</div>
-   <div class="fg" style="margin-top:12px"><div class="full" style="position:relative"><label for="bk_name">Name</label><input id="bk_name" dir="auto" value="${h(e.name)}" placeholder="Type the name — known patients appear below"><div class="sug" id="bkSug"></div><div class="muted" id="bkLink" style="font-size:13px;margin-top:4px"></div></div>
-   <div><label for="bk_dob_t">Date of birth</label>${dmyField('bk_dob',e.dob)}</div>
-   <div><label for="bk_phone">Phone</label><input id="bk_phone" inputmode="tel" dir="ltr" value="${h(e.phone)}"></div>
-   <div><label for="bk_city">City</label><input id="bk_city" dir="auto" value="${h(e.city)}"></div>
-   <div><label for="bk_fee">Amount (EGP)</label><input id="bk_fee" inputmode="numeric" dir="ltr" value="${h(e.fee)}"></div>
-   <div><label for="bk_date_t">Booking day</label>${dmyField('bk_date',e.date)}</div>
-   <div class="full"><label for="bk_note">Note</label><input id="bk_note" dir="auto" value="${h(e.note||'')}"></div></div>
+  app.innerHTML=`<form class="card form" id="bf" novalidate autocomplete="off" dir="rtl"><h2 style="margin:0 0 12px">${a?'تعديل الحجز':'حجز جديد'}</h2>
+   <label>نوع الكشف</label><div class="kinds2">${KCOLS.map(col=>`<div class="kcol">${col.map(k=>{const [,bg,fg]=kCol(k);const pr=B.cfg.prices[k];return `<label class="kc" style="--kb:${bg};--kf:${fg}"><input type="radio" name="bk_k" value="${h(k)}" ${e.kind===k?'checked':''}><span>${h(k)}${pr!=null&&pr!==''?`<small>${money(pr)}</small>`:''}</span></label>`}).join('')}</div>`).join('')}</div>
+   <div class="fg" style="margin-top:12px"><div class="full" style="position:relative"><label for="bk_name">الاسم</label><input id="bk_name" dir="auto" value="${h(e.name)}" placeholder="اكتب الاسم — المرضى المسجلين هيظهروا تحت"><div class="sug" id="bkSug"></div><div class="muted" id="bkLink" style="font-size:13px;margin-top:4px"></div></div>
+   <div><label for="bk_dob_t">تاريخ الميلاد</label>${dmyField('bk_dob',e.dob)}</div>
+   <div><label for="bk_phone">التليفون</label><input id="bk_phone" inputmode="tel" dir="ltr" value="${h(e.phone)}"></div>
+   <div><label for="bk_city">العنوان</label><input id="bk_city" dir="auto" value="${h(e.city)}"></div>
+   <div><label for="bk_fee">المبلغ (جنيه)</label><input id="bk_fee" inputmode="numeric" dir="ltr" value="${h(e.fee)}"></div>
+   <div><label for="bk_date_t">يوم الحجز</label>${dmyField('bk_date',e.date,true)}</div>
+   <div class="full"><label for="bk_note">ملاحظة</label><input id="bk_note" dir="auto" value="${h(e.note||'')}"></div></div>
    <div class="err" id="bkErr"></div>
-   <div class="actions"><button class="btn pri" type="submit">${a?'Save':'Add booking'}</button><button class="btn" type="button" id="bkCx">Cancel</button></div></form>`;
+   <div class="actions"><button class="btn pri" type="submit">${a?'حفظ':'إضافة الحجز'}</button><button class="btn" type="button" id="bkCx">إلغاء</button></div></form>`;
   dmyWire('bk_dob');dmyWire('bk_date');
-  let pid=e.patientId||null,feeTouched=!!a;if(pf)B.prefill=null;const link=()=>{$('#bkLink').innerHTML=pid?'✓ Linked to an existing patient file <button type="button" class="lnk" id="bkUnl">unlink</button>':'';if($('#bkUnl'))$('#bkUnl').onclick=()=>{pid=null;link()}};link();
+  let pid=e.patientId||null,feeTouched=!!a;if(pf)B.prefill=null;const link=()=>{$('#bkLink').innerHTML=pid?'✓ مربوط بملف مريض مسجل <button type="button" class="lnk" id="bkUnl">فك الربط</button>':'';if($('#bkUnl'))$('#bkUnl').onclick=()=>{pid=null;link()}};link();
   $('#bk_fee').oninput=()=>feeTouched=true;
   document.querySelectorAll('[name=bk_k]').forEach(r=>r.onchange=()=>{if(!feeTouched){const f=B.cfg.prices[r.value];$('#bk_fee').value=f!=null?f:''}});
   const src=()=>isSec()?[...B.dir.values()]:[...S.patients.values()];
@@ -1355,25 +1445,29 @@ function renderBookForm(){
     sg.innerHTML=m.map(p=>`<button type="button" data-p="${h(p.id)}"><b dir="auto">${h(p.name)}</b> <span class="muted" dir="ltr">${p.dob?h(ageTxt(p.dob))+' · ':''}${h(p.phone||'')} ${h(p.address||'')}</span></button>`).join('');
     sg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=src().find(x=>x.id===b.dataset.p);if(!p)return;pid=p.id;nm.value=p.name;$('#bk_phone').value=p.phone||'';$('#bk_city').value=p.address||'';
       $('#bk_dob_t').value=isoDmy(p.dob);$('#bk_dob').value=p.dob||'';sg.innerHTML='';link()})};
-  $('#bkCx').onclick=()=>go('bookings');
+  $('#bkCx').onclick=()=>go(B.date?'bookDay':'bookings');
   $('#bf').onsubmit=async ev=>{ev.preventDefault();const kind=(document.querySelector('[name=bk_k]:checked')||{}).value||'';const name=nm.value.trim();const date=$('#bk_date').value;
-    const err=!kind?'Choose the type of visit.':!name?'Write the name.':!date?'Write the booking day as dd/mm/yyyy.':!canEdit(date)?'Bookings can only be made for today or later.':($('#bk_dob_t').value&&!$('#bk_dob').value)?'Birth date should be dd/mm/yyyy.':'';
+    const err=!kind?'اختار نوع الكشف.':!name?'اكتب الاسم.':!date?'اكتب يوم الحجز بالشكل ده: يوم/شهر/سنة.':!canEdit(date)?'الحجز متاح للنهارده والأيام الجاية بس.':($('#bk_dob_t').value&&!$('#bk_dob').value)?'تاريخ الميلاد لازم يبقى يوم/شهر/سنة.':'';
     $('#bkErr').textContent=err;if(err)return;
+    const why=closedWhy(date);const others=(await qOnce('appointments','date',date)).filter(x=>!x.cancelled&&(!a||x.id!==a.id)).length;const full=others>=capOf(date);
+    if(isSec()){if(why){$('#bkErr').textContent='العيادة مغلقة في اليوم ده ('+why+'). اختار يوم تاني.';return}if(full){$('#bkErr').textContent='اليوم ده كامل ('+capOf(date)+' حالات). اختار يوم تاني أو كلّم الدكتور يزود خانة.';return}}
+    else{if(why&&!(await dialog('اليوم ده مغلق',`<p dir="rtl">${h(isoDmy(date))} مغلق (${h(why)}). تحجز فيه برضه؟</p>`,[['رجوع','',false],['احجز','pri',true]])))return;
+      if(full){if(!(await dialog('اليوم ده كامل',`<p dir="rtl">في ${h(isoDmy(date))} ${others} حالات والحد ${capOf(date)}. أزود خانة وأحجز؟</p>`,[['رجوع','',false],['زود خانة واحجز','pri',true]])))return;const cd={...(B.cfg.capDay||{})};cd[date]=others+1;await bkCfgSave({capDay:cd})}}
     const base=a||{id:uid(),createdAt:Date.now(),arrived:false,done:false,cancelled:false};
     let order=base.order;if(!a||a.date!==date){const same=B.date===date?active():[];order=(same.length?Math.max(...same.map(x=>x.order||0)):0)+1}
     const na={...base,date,kind,name,dob:$('#bk_dob').value,phone:$('#bk_phone').value.trim(),city:$('#bk_city').value.trim(),fee:$('#bk_fee').value.trim(),note:$('#bk_note').value.trim(),patientId:pid,order};
     const btn=ev.submitter||$('#bf [type=submit]');btn.disabled=true;
-    if(await bkSave(na)){const ch=a?['kind','name','dob','phone','city','fee','date','note'].filter(k=>(a[k]||'')!==(na[k]||'')).map(k=>k==='date'?`day ${isoDmy(a.date)} → ${isoDmy(na.date)}`:`${k}: ${a[k]||'—'} → ${na[k]||'—'}`).join(' · '):'';
-      bkLogAdd(a?(a.date!==na.date?'reschedule':'edit'):'add',na,a?ch:`${kind} · ${na.fee===''?'—':money(na.fee)}`);toast(a?'Booking updated':'Booking added');B.date=date;go('bookings')}else btn.disabled=false};
+    if(await bkSave(na)){const ch=a?['kind','name','dob','phone','city','fee','date','note'].filter(k=>(a[k]||'')!==(na[k]||'')).map(k=>k==='date'?`اليوم ${isoDmy(a.date)} ← ${isoDmy(na.date)}`:`${({kind:'النوع',name:'الاسم',dob:'الميلاد',phone:'التليفون',city:'العنوان',fee:'المبلغ',note:'ملاحظة'})[k]||k}: ${a[k]||'—'} ← ${na[k]||'—'}`).join(' · '):'';
+      bkLogAdd(a?(a.date!==na.date?'reschedule':'edit'):'add',na,a?ch:`${kind} · ${na.fee===''?'—':money(na.fee)}`);toast(a?'اتعدل الحجز':'اتضاف الحجز');bkStats(date);if(a&&a.date!==date)bkStats(a.date);B.date=date;go('bookDay')}else btn.disabled=false};
   if(!a)nm.focus();
 }
 /* change log: doctor only */
 function renderBookLog(){
-  const lbl={add:'➕ Added',edit:'✎ Edited',reschedule:'📅 Moved to another day',move:'↕ Order changed',cancel:'✕ Cancelled',restore:'↺ Restored',arrived:'✓ Arrived','un-arrived':'Arrived un-ticked',done:'✓ Done','un-done':'Done un-ticked'};
-  app.innerHTML=`<div class="card form"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Changes · ${h(isoDmy(B.date))}</h2><button class="btn sec" id="lgBack">← Bookings</button></div>
-   <p class="muted" style="margin:6px 0 12px">Every change made to this day’s bookings, newest first. Only you can see this page.</p>
-   ${B.log.length?`<ul class="lgl">${B.log.map(l=>`<li class="${l.by==='sec'&&l.at>B.seen?'nw':''}"><span class="t">${new Date(l.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><span class="w">${l.by==='sec'?'Secretary':'You'}</span><b>${h(lbl[l.action]||l.action)}</b> <span dir="auto">${h(l.name)}</span>${l.details?` <span class="muted" dir="auto">${h(l.details)}</span>`:''}</li>`).join('')}</ul>`:'<p class="muted">No changes yet.</p>'}</div>`;
-  $('#lgBack').onclick=()=>go('bookings');
+  const lbl={add:'➕ حجز جديد',edit:'✎ تعديل',reschedule:'📅 اتنقل ليوم تاني',move:'↕ تغيير الترتيب',cancel:'✕ إلغاء',restore:'↺ استرجاع',arrived:'✓ حضر','un-arrived':'شال علامة حضر',done:'✓ تم','un-done':'شال علامة تم'};
+  app.innerHTML=`<div class="card form" dir="rtl"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">التعديلات · <span dir="ltr">${h(isoDmy(B.date))}</span></h2><button class="btn sec" id="lgBack">→ حجوزات اليوم</button></div>
+   <p class="muted" style="margin:6px 0 12px">كل التعديلات اللي حصلت في حجوزات اليوم ده، الأحدث فوق. الصفحة دي بتظهرلك انت بس.</p>
+   ${B.log.length?`<ul class="lgl">${B.log.map(l=>`<li class="${l.by==='sec'&&l.at>B.seen?'nw':''}"><span class="t">${new Date(l.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><span class="w">${l.by==='sec'?'السكرتيرة':'انت'}</span><b>${h(lbl[l.action]||l.action)}</b> <span dir="auto">${h(l.name)}</span>${l.details?` <span class="muted" dir="auto">${h(l.details)}</span>`:''}</li>`).join('')}</ul>`:'<p class="muted">مفيش تعديلات لسه.</p>'}</div>`;
+  $('#lgBack').onclick=()=>go('bookDay');
   const mx=Math.max(B.seen,...B.log.map(l=>l.at));if(mx>B.seen){B.seen=mx;S.db.doc('meta/bookingSeen').set({at:mx}).catch(()=>{});bkBadge()}
 }
 /* doctor: prices and secretary account */
@@ -1381,43 +1475,60 @@ const LOGIN_DOMAIN='emadclinic.app';
 const unameKey=u=>String(u||'').trim().toLowerCase().replace(/\s+/g,' ');
 const unameMail=(u,n)=>'u'+NU.hash('user:'+unameKey(u))+'.'+n+'@'+LOGIN_DOMAIN;
 async function staffMake(user,pw,n){
-  if(!FB.U||!FB.A)throw new Error('Accounts can only be made in the online version (the github.io link).');
+  if(!FB.U||!FB.A)throw new Error('الحسابات بتتعمل من النسخة اللي على النت بس (لينك github.io).');
   const app2=FB.app2||(FB.app2=FB.A.initializeApp(FB_CONFIG,'staffMaker'));const a2=FB.U.getAuth(app2);
   const cr=await FB.U.createUserWithEmailAndPassword(a2,unameMail(user,n),pw);const nu=cr.user.uid;try{await FB.U.signOut(a2)}catch(e){}return nu}
 document.addEventListener('change',e=>{if(e.target&&e.target.name==='acA'){const v=e.target.value;const F=$('#acF');if(F){F.hidden=!v||v==='off';const U=$('#acU');if(U)U.hidden=v==='reset'}}});
 async function bkSettings(){
   let st=[];try{st=await new Promise((res,rej)=>{const u=S.db.collection('staff').onSnapshot(x=>{res(x.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u()}catch(e){}},0)},rej)})}catch(e){}
-  const cur=st[0];
-  const r=await dialog('Booking settings',`<p style="margin:0 0 8px"><b>Prices</b> <span class="muted">(filled in automatically; can be changed for each booking)</span></p>
-    <div class="prz">${KINDS.map(([k])=>`<label dir="rtl"><span>${h(k)}</span><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}"></label>`).join('')}</div>
-    <p style="margin:18px 0 6px"><b>Secretary account</b></p>
-    ${cur?`<p style="margin:0 0 6px">✓ Active: <b dir="auto">${h(cur.username||cur.name||'Secretary')}</b></p>
-      <div class="acct"><label><input type="radio" name="acA" value="" checked> Keep as it is</label>
-      <label><input type="radio" name="acA" value="reset"> Reset her password</label>
-      <label><input type="radio" name="acA" value="new"> Replace with a new secretary</label>
-      <label><input type="radio" name="acA" value="off"> Close her account (she is signed out at once)</label></div>`
-     :`<p class="muted" style="margin:0 0 6px;font-size:14px">No secretary account yet.</p><input type="hidden" name="acA" value="new">`}
-    <div id="acF" ${cur?'hidden':''}><div id="acU"><label for="acUser">Username</label><input id="acUser" dir="auto" autocomplete="off" value="" placeholder="e.g. mona"></div>
-      <label for="acPw">Password <span class="muted">(at least 6 characters)</span></label><input id="acPw" type="text" dir="ltr" autocomplete="off">
-      <label for="acPw2">Confirm password</label><input id="acPw2" type="text" dir="ltr" autocomplete="off"></div>`,[['Close','',0],['Save','pri',1]]);
+  const cur=st[0];const cl=B.cfg.closed||{};const clDays=Object.keys(cl).filter(d=>d>=addDays(today(),-1)).sort();
+  const pr=dialog('إعدادات الحجز',`<div dir="rtl">
+    <p style="margin:0 0 6px"><b>عدد الخانات في اليوم</b></p><input id="capN" inputmode="numeric" dir="ltr" value="${h(B.cfg.cap??7)}" style="max-width:120px;text-align:center">
+    <p class="muted" style="font-size:13px;margin:4px 0 0">السكرتيرة مش بتقدر تحجز أكتر من كده. تقدر تزود خانة ليوم معين من صفحة اليوم نفسه.</p>
+    <p style="margin:16px 0 6px"><b>الراحة الأسبوعية</b> <span class="muted">(بتتقفل كل أسبوع)</span></p>
+    <div class="wko">${[6,0,1,2,3,4,5].map(w=>`<label><input type="checkbox" data-w="${w}" ${(B.cfg.weekOff||[]).includes(w)?'checked':''}> ${WD[w]}</label>`).join('')}</div>
+    <p style="margin:16px 0 6px"><b>إجازات بتاريخ</b></p>
+    ${clDays.length?`<div class="cll">${clDays.map(d=>`<label><input type="checkbox" data-cl="${d}"> شيل: <b dir="ltr">${h(isoDmy(d))}</b> ${h(WD[wDay(d)])} ${cl[d]?'— '+h(cl[d]):''}</label>`).join('')}</div>`:'<p class="muted" style="font-size:14px;margin:0">مفيش إجازات جاية.</p>'}
+    <div class="clad"><div><label for="clF_t">من</label>${dmyField('clF','',true)}</div><div><label for="clT_t">إلى <span class="muted">(اختياري)</span></label>${dmyField('clT','',true)}</div><div><label for="clR">السبب</label><input id="clR" placeholder="سفر، عيد…"></div></div>
+    <p style="margin:18px 0 8px"><b>الأسعار</b> <span class="muted">(بتنزل لوحدها مع نوع الكشف، وممكن تتغير لأي مريض)</span></p>
+    <div class="prz2">${KCOLS.map(col=>`<div class="prz">${col.map(k=>{const [,bg,fg]=kCol(k);return `<label dir="rtl" style="--kb:${bg};--kf:${fg}"><span class="pk">${h(k)}</span><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}" placeholder="EGP"></label>`}).join('')}</div>`).join('')}</div>
+    <p style="margin:18px 0 6px"><b>حساب السكرتيرة</b></p>
+    ${cur?`<p style="margin:0 0 6px">✓ الحساب شغال: <b dir="auto">${h(cur.username||cur.name||'السكرتيرة')}</b></p>
+      <div class="acct"><label><input type="radio" name="acA" value="" checked> سيبه زي ما هو</label>
+      <label><input type="radio" name="acA" value="reset"> غيّر الباسورد (Reset)</label>
+      <label><input type="radio" name="acA" value="new"> سكرتيرة جديدة مكانها</label>
+      <label><input type="radio" name="acA" value="off"> اقفل حسابها (بتخرج على طول)</label></div>`
+     :`<p class="muted" style="margin:0 0 6px;font-size:14px">مفيش حساب سكرتيرة لسه.</p><input type="hidden" name="acA" value="new">`}
+    <div id="acF" ${cur?'hidden':''}><div id="acU"><label for="acUser">اسم المستخدم</label><input id="acUser" dir="auto" autocomplete="off" value="" placeholder="مثلاً: منى"></div>
+      <label for="acPw">الباسورد <span class="muted">(6 حروف أو أرقام على الأقل)</span></label><input id="acPw" type="text" dir="ltr" autocomplete="off">
+      <label for="acPw2">تأكيد الباسورد</label><input id="acPw2" type="text" dir="ltr" autocomplete="off"></div></div>`,[['قفل','',0],['حفظ','pri',1]]);
+  dmyWire('clF');dmyWire('clT');const r=await pr;
   if(r!==1)return;
+  {const cap=Math.max(0,parseInt(($('#capN').value||'').replace(/\D/g,''))||0);const weekOff=[...document.querySelectorAll('[data-w]')].filter(x=>x.checked).map(x=>+x.dataset.w);
+   const closed={...cl};document.querySelectorAll('[data-cl]').forEach(x=>{if(x.checked)delete closed[x.dataset.cl]});
+   const f=$('#clF').value,t=$('#clT').value||f,why=($('#clR').value||'').trim();const added=[];
+   if(f){for(let d=f;d<=t&&added.length<120;d=addDays(d,1)){closed[d]=why;added.push(d)}}
+   await bkCfgSave({cap,weekOff,closed});
+   const hit=[];for(const d of added){const n=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled).length;if(n)hit.push(isoDmy(d)+' ('+n+')')}
+   if(hit.length)await dialog('في حجوزات في الأيام دي',`<p dir="rtl">قفلت أيام فيها حجوزات: ${h(hit.join('، '))}. الحجوزات دي هتفضل موجودة، والسكرتيرة هتشوفها في يوم مقفول عشان تنقلها.</p>`,[['تمام','pri',0]])}
   const prices={};document.querySelectorAll('.prz [data-k]').forEach(i=>{const v=i.value.trim();if(v!=='')prices[i.dataset.k]=+v||0});
-  B.cfg.prices={...prices};try{await S.db.doc('bookingConfig/main').set({prices,updatedAt:Date.now()})}catch(e){toast('Prices not saved',true)}
+  try{await bkCfgSave({prices:{...KDEF,...prices}})}catch(e){toast('الإعدادات متحفظتش',true)}
   const act=(document.querySelector('[name=acA]:checked')||document.querySelector('[name=acA]')||{}).value||'';
-  if(!act){toast('Saved');return}
+  if(act==='new'&&!cur&&!($('#acUser').value||'').trim()&&!$('#acPw').value){toast('اتحفظ');return}
+  if(!act){toast('اتحفظ');return}
   try{
-    if(act==='off'){if(!(await dialog('Close the secretary account?','<p>She will be signed out and cannot open the bookings any more. Bookings and the change log stay.</p>',[['Back','',false],['Close account','pri',true]])))return;
-      for(const s2 of st)await S.db.doc('staff/'+s2.id).delete();if(cur&&cur.username)await S.db.doc('logins/'+NU.hash('user:'+unameKey(cur.username))).delete();toast('Secretary account closed');return}
+    if(act==='off'){if(!(await dialog('تقفل حساب السكرتيرة؟','<p dir="rtl">هتخرج على طول ومش هتقدر تفتح الحجز تاني. الحجوزات وسجل التعديلات هيفضلوا زي ما هما.</p>',[['رجوع','',false],['اقفل الحساب','pri',true]])))return;
+      for(const s2 of st)await S.db.doc('staff/'+s2.id).delete();if(cur&&cur.username)await S.db.doc('logins/'+NU.hash('user:'+unameKey(cur.username))).delete();toast('اتقفل حساب السكرتيرة');return}
     const user=act==='reset'?cur.username:($('#acUser').value||'').trim(),pw=$('#acPw').value,pw2=$('#acPw2').value;
-    const bad=!user?'Write a username.':pw.length<6?'The password must be at least 6 characters.':pw!==pw2?'The two passwords are not the same.':'';
-    if(bad){await dialog('Account not saved',`<p>${h(bad)}</p>`,[['OK','pri',0]]);return}
+    const bad=!user?'اكتب اسم المستخدم.':pw.length<6?'الباسورد لازم يكون 6 حروف أو أرقام على الأقل.':pw!==pw2?'الباسورد والتأكيد مش زي بعض.':'';
+    if(bad){await dialog('الحساب متحفظش',`<p dir="rtl">${h(bad)}</p>`,[['تمام','pri',0]]);return}
     const lk='logins/'+NU.hash('user:'+unameKey(user));let n=1;try{const L=await S.db.doc(lk).get();if(L.exists)n=(L.data().n||1)+1}catch(e){}
-    toast('Making the account…');const nu=await staffMake(user,pw,n);
+    toast('جاري عمل الحساب…');const nu=await staffMake(user,pw,n);
     for(const s2 of st)await S.db.doc('staff/'+s2.id).delete();
     if(cur&&cur.username&&unameKey(cur.username)!==unameKey(user))await S.db.doc('logins/'+NU.hash('user:'+unameKey(cur.username))).delete();
     await S.db.doc('staff/'+nu).set({role:'secretary',username:user,at:Date.now()});await S.db.doc(lk).set({email:unameMail(user,n),n});
-    await dialog(act==='reset'?'Password changed':'Secretary account ready',`<p>Username: <b dir="auto">${h(user)}</b><br>Password: <b dir="ltr">${h(pw)}</b></p><p class="muted">She opens <b>emadclinic.github.io/notebook</b> and signs in with these. She stays signed in on her device until she presses “Sign out”.</p>`,[['OK','pri',0]]);
-  }catch(e){console.error(e);await dialog('Account not saved',`<p>${h(/email-already-in-use/.test(e.code||'')?'This username was used before. Try again — it will be fixed automatically.':e.message||String(e))}</p>`,[['OK','pri',0]])}
+    await dialog(act==='reset'?'اتغير الباسورد':'حساب السكرتيرة جاهز',`<div dir="rtl"><p>اسم المستخدم: <b dir="auto">${h(user)}</b><br>الباسورد: <b dir="ltr">${h(pw)}</b></p><p class="muted">تفتح <b dir="ltr">emadclinic.github.io/notebook</b> وتدخل بيهم، وبتفضل داخلة على جهازها لحد ما تدوس Sign out.</p></div>`,[['تمام','pri',0]]);
+  }catch(e){console.error(e);await dialog('الحساب متحفظش',`<p dir="rtl">${h(/email-already-in-use/.test(e.code||'')?'الاسم ده اتستخدم قبل كده. جرّب تاني وهيتظبط لوحده.':e.message||String(e))}</p>`,[['تمام','pri',0]])}
 }
 /* doctor taps a booking: open (or create) the patient file and that day's visit */
 async function bkPatient(a,quiet){
@@ -1426,7 +1537,7 @@ async function bkPatient(a,quiet){
     const cand=[...S.patients.values()].filter(x=>(ph.length>=7&&phoneKey(x.phone)===ph)||arN(x.name).replace(/ /g,'')===nn);
     const exact=cand.filter(x=>arN(x.name).replace(/ /g,'')===nn&&(!ph||phoneKey(x.phone)===ph||!x.phone));
     if(exact.length===1)p=exact[0];
-    else if(cand.length&&!quiet){const ch=await dialog('Is this an existing patient?',`<p dir="auto"><b>${h(a.name)}</b> <span class="muted" dir="ltr">${h(a.phone||'')}</span></p><div class="cands">${cand.slice(0,6).map(x=>`<label><input type="radio" name="cnd" value="${h(x.id)}"> <span dir="auto">${h(x.name)}</span> <span class="muted" dir="ltr">${x.dob?h(ageTxt(x.dob))+' · ':''}${h(x.phone||'')}</span></label>`).join('')}<label><input type="radio" name="cnd" value="__new" checked> ➕ No — a new patient</label></div>`,[['Back','',0],['Open','pri',1]]);
+    else if(cand.length&&!quiet){const ch=await dialog('ده مريض مسجل قبل كده؟',`<div dir="rtl"><p><b>${h(a.name)}</b> <span class="muted" dir="ltr">${h(a.phone||'')}</span></p><div class="cands">${cand.slice(0,6).map(x=>`<label><input type="radio" name="cnd" value="${h(x.id)}"> <span dir="auto">${h(x.name)}</span> <span class="muted" dir="ltr">${x.dob?h(ageTxt(x.dob))+' · ':''}${h(x.phone||'')}</span></label>`).join('')}<label><input type="radio" name="cnd" value="__new" checked> ➕ لأ — مريض جديد</label></div></div>`,[['رجوع','',0],['فتح','pri',1]]);
       if(ch!==1)return null;const v=(document.querySelector('[name=cnd]:checked')||{}).value;if(v&&v!=='__new')p=S.patients.get(v)}
     else if(cand.length&&quiet)return null;
     if(!p){const now=Date.now();p={id:uid(),name:a.name,dob:a.dob||'',sex:'',phone:a.phone||'',address:a.city||'',genDx:'',impression:'',weight:'',height:'',measuredOn:'',createdAt:now,createdOn:a.date,updatedAt:now,source:'booking'};
@@ -1444,7 +1555,7 @@ async function openFromBooking(a){
   go('visitForm',p.id,vid);
 }
 /* secretary mode: bookings only */
-let goneShown=false;async function secGone(){if(goneShown)return;goneShown=true;app.innerHTML='<div class="card empty"><h2>Account closed</h2><p class="muted">This account no longer has access. Ask the doctor.</p></div>';try{await FB.U.signOut(FB.auth)}catch(e){}}
+let goneShown=false;async function secGone(){if(goneShown)return;goneShown=true;app.innerHTML='<div class="card empty"><h2>الحساب اتقفل</h2><p class="muted">الحساب ده مبقاش ليه صلاحية. كلّم الدكتور.</p></div>';try{await FB.U.signOut(FB.auth)}catch(e){}}
 async function secBoot(db,u){
   S.db=db;S.role='sec';S.email=u.email||'';clearTimeout(failT);
   document.querySelectorAll('header .hb').forEach(b=>{if(b.id!=='outBtn'&&b.id!=='hdrT')b.hidden=true});
