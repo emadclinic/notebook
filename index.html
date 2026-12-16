@@ -120,6 +120,10 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .pnotes .rt:focus{box-shadow:none}
 
 /* bookings */
+.drn{background:light-dark(#fff8e1,#3a3220);border:1px solid #ffcc80;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+.drb{background:light-dark(#fff8e1,#3a3220);border:1px solid #ffcc80;border-radius:12px;padding:8px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.drk{all:unset;cursor:pointer;background:var(--card);border:1px solid #ffcc80;border-radius:999px;padding:4px 12px}.drk:hover{border-color:#fb8c00}
+
 .bk [hidden]{display:none!important}
 .callg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 2px 8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
 .dot.g{background:#43a047}.dot.o{background:#fb8c00}.dot.r{background:#e53935}.dot.x{background:#9e9e9e}
@@ -425,11 +429,38 @@ function dialog(title,bodyHtml,buttons){
     $('#dlgOv').classList.add('on');setTimeout(()=>{const f=$('#dlgB input')||A.lastChild;f&&f.focus()},30);
   });
 }
+/* ===== drafts: unsaved form text kept on this device until Save ===== */
+const DRK=()=>'nb_drafts_'+((typeof isSec==='function'&&isSec())?'sec':'dr');
+const drAll=()=>{try{return JSON.parse(localStorage.getItem(DRK())||'{}')||{}}catch(e){return {}}};
+const drPut=o=>{try{localStorage.setItem(DRK(),JSON.stringify(o))}catch(e){}};
+const drGet=k=>drAll()[k]||null;
+function drSet(k,d){const o=drAll();o[k]={...d,t:Date.now()};drPut(o)}
+function drDel(k){if(!k)return;const o=drAll();if(o[k]){delete o[k];drPut(o)}}
+function drCap(f){const v={},r={};f.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{if(el.type==='radio'||el.type==='checkbox'||el.type==='date'||el.type==='file')return;v[el.id]=el.value});
+  f.querySelectorAll('input[type=radio]:checked').forEach(el=>{r[el.name]=el.value});return {v,r}}
+function drRestore(f,d){for(const id in d.v||{}){const el=f.querySelector('#'+CSS.escape(id));if(el)el.value=d.v[id]}
+  for(const n in d.r||{}){const el=f.querySelector(`input[type=radio][name="${CSS.escape(n)}"][value="${CSS.escape(d.r[n])}"]`);if(el)el.checked=true}
+  f.querySelectorAll('input[id$="_t"]').forEach(el=>{el.dataset.pv=el.value})}
+const drWhen=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function drWatch(f,k,extra){let tm;const sv=()=>{clearTimeout(tm);tm=setTimeout(()=>drSet(k,{...drCap(f),...(extra?extra():{})}),250)};f.addEventListener('input',sv);f.addEventListener('change',sv);return sv}
+function drBar(){const sec=S.view==='bookings'||S.view==='bookDay';const pre=sec?'bf:':'pf:';const o=drAll();const ks=Object.keys(o).filter(k=>k.startsWith(pre)).sort((a,b)=>o[b].t-o[a].t);
+  const old=$('#drBar');if(old)old.remove();if(!ks.length)return;
+  const el=document.createElement('div');el.id='drBar';el.className='drb';if(sec)el.dir='rtl';
+  el.innerHTML=(sec?'<b>📝 حجز متحفظش:</b> ':'<b>📝 Unsaved drafts:</b> ')+ks.map(k=>{const d=o[k],v=d.v||{};const nm=(sec?v.bk_name:v.f_name)||(sec?'بدون اسم':'no name');
+    const lab=sec?(k==='bf:new'?'حجز جديد':'تعديل حجز'):(k==='pf:new'?'New patient':'Edit profile');
+    return `<button type="button" class="drk" data-k="${h(k)}">${h(lab)}: <b dir="auto">${h(nm)}</b> <span class="muted">${h(drWhen(d.t))}</span></button>`}).join('');
+  app.prepend(el);
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=o[k];
+    if(k==='pf:new')go('patientForm',null);else if(k.startsWith('pf:'))go('patientForm',k.slice(3));
+    else if(k==='bf:new'){B.edit=null;B.prefill=null;if(d.v&&d.v.bk_date)B.date=d.v.bk_date;go('bookForm')}
+    else{B.date=d.od||B.date;B.openDraft=k.slice(3);go('bookDay')}})}
 async function guard(){
   if(S.flush){try{const ok=await S.flush();if(ok!==false&&!S.dirty)return true}catch(e){console.error(e)}}
   if(!S.dirty)return true;
-  const r=await dialog('Unsaved changes','<p>You have changes that are not saved yet. Leave this form and discard them?</p>',[['Keep editing','',false],['Discard changes','pri',true]]);
-  if(r)setDirty(false);return r;
+  const dk=S.view==='patientForm'?S.draftKey:null;
+  const r=await dialog('Unsaved changes',dk?'<p>You have changes that are not saved yet. Keep them as a draft for later, or discard them?</p>':'<p>You have changes that are not saved yet. Leave this form and discard them?</p>',dk?[['Keep editing','',0],['Discard changes','',1],['Keep as draft','pri',2]]:[['Keep editing','',false],['Discard changes','pri',true]]);
+  if(!r)return false;if(dk&&r===2){drSet(dk,{...drCap($('#pf'))});setDirty(false);return true}
+  if(dk)drDel(dk);setDirty(false);return true;
 }
 function setDirty(v){S.dirty=v;const el=$('#dirtyMark');if(el)el.textContent=v?'Unsaved changes':''}
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
@@ -592,7 +623,7 @@ function render(){
 }
 
 function lastVisitMap(){return S.lastVisit||{}}
-function renderList(){
+function renderList(){setTimeout(()=>{if(S.view==='list')drBar()},0);
   if(!S.loaded){app.innerHTML='<p class="muted">Loading patient records…</p>';return}
   const all=[...S.patients.values()];
   app.innerHTML=`<div class="top"><h1>Patients</h1><div class="search"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search by name, phone, city or diagnosis" aria-label="Search patients" value="${h(S.q)}" autocomplete="off"></div><button class="btn pri" id="np2">+ New patient</button></div>
@@ -825,11 +856,11 @@ function renderPatientForm(){
   const p=S.pid?S.patients.get(S.pid):null,e=p||{};
   app.innerHTML=`<form class="card form" id="pf" novalidate><h2>${p?'Edit patient profile':'New patient'}</h2><p class="muted">Fields marked * are required. Sex and date of birth are needed for growth charts.</p>
   <div class="sect">Patient</div>
-  <div class="fg"><div class="full"><label class="req" for="f_name">Full name</label><input id="f_name" dir="auto" value="${h(e.name)}" autocomplete="off"><div class="err" id="e_name"></div></div>
+  <div class="fg"><div class="full"><label class="req" for="f_name">Full name</label><input id="f_name" dir="rtl" value="${h(e.name)}" autocomplete="off"><div class="err" id="e_name"></div></div>
   <div><label class="req" for="f_dob">Date of birth</label><div class="dobw"><input id="f_dob" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="${e.dob?h(e.dob.split('-').reverse().join('/')):''}"><button type="button" class="dobc" id="f_dobc" title="Pick from calendar" aria-label="Pick from calendar">📅</button><input id="f_dobp" type="date" max="${today()}" tabindex="-1" aria-hidden="true"></div><div class="note" id="ageOut">${e.dob?'Age: '+h(ageTxt(e.dob)):''}</div><div class="err" id="e_dob"></div></div>
   <div><label class="req" for="f_sex">Sex</label><select id="f_sex"><option value="">Select…</option><option value="M" ${e.sex==='M'?'selected':''}>Male</option><option value="F" ${e.sex==='F'?'selected':''}>Female</option></select><div class="err" id="e_sex"></div></div>
   <div><label for="f_phone">Phone number</label><input id="f_phone" type="tel" inputmode="tel" value="${h(e.phone)}" autocomplete="off"></div>
-  <div><label for="f_addr">City</label><input id="f_addr" dir="auto" value="${h(e.address)}" autocomplete="off"></div>
+  <div><label for="f_addr">City</label><input id="f_addr" dir="rtl" value="${h(e.address)}" autocomplete="off"></div>
   <div class="full"><label for="f_gdx">General Diagnosis</label><input id="f_gdx" dir="auto" value="${h(e.genDx)}" autocomplete="off"><div class="note">Long-term conditions, e.g. asthma, G6PD deficiency, cow's milk allergy.</div></div>
   <div class="full"><label for="f_imp">Impression Note</label><textarea id="f_imp" dir="auto" rows="1" class="thin">${h(e.impression)}</textarea></div></div>
   <div class="sect">Measurements</div>
@@ -838,13 +869,16 @@ function renderPatientForm(){
   <div><label for="f_mo_t">Measured on</label>${dmyField('f_mo',e.measuredOn||today())}<div class="note">Measurements taken at visits are added from each visit.</div></div></div>
   <div class="actions"><button class="btn pri" type="submit">Save patient</button><button class="btn" type="button" id="cx">Cancel</button>${p?'<span class="sp"></span><button class="btn ghost danger" type="button" id="delP">Delete patient</button>':''}<span class="dirty" id="dirtyMark"></span></div></form>`;
   const f=$('#pf');f.oninput=()=>setDirty(true);
+  const dk='pf:'+(p?p.id:'new');S.draftKey=dk;{const d=drGet(dk);if(d){drRestore(f,d);setDirty(true);
+    const bn=document.createElement('div');bn.className='drn';bn.innerHTML=`📝 Unsaved draft from <b>${h(drWhen(d.t))}</b> restored — press <b>Save patient</b> to keep it. <button type="button" class="lnk" id="drX">Discard draft</button>`;
+    f.querySelector('h2').after(bn);$('#drX').onclick=()=>{drDel(dk);setDirty(false);renderPatientForm()}}}
+  drWatch(f,dk);
   {const t=$('#f_imp'),g=()=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};g();t.addEventListener('input',g)}
   {const d=$('#f_dob'),pk=$('#f_dobp');const upd=()=>{const v=dmy2iso(d.value);$('#ageOut').textContent=v?'Age: '+ageTxt(v):''};
-   d.addEventListener('input',ev=>{let t=d.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[.\-\s]/g,'/');
-     if(ev.inputType&&!ev.inputType.startsWith('delete')){const g=t.replace(/[^\d]/g,'');if(!/\//.test(t)||t.split('/').every(x=>x.length<=4)){const pr=t.split('/');if(pr.length===1&&g.length>2)t=g.slice(0,2)+'/'+g.slice(2,4)+(g.length>4?'/'+g.slice(4,8):'');else if(pr.length===1&&g.length===2)t=g+'/';else if(pr.length===2&&pr[1].length===2&&!/\/$/.test(t))t=t+'/'}}
-     d.value=t.slice(0,10);upd()});
+   d.dataset.nf='1';d.dataset.pv=d.value;upd();
+   d.addEventListener('input',ev=>{dmyMask(d,ev);upd()});
    $('#f_dobc').onclick=()=>{const v=dmy2iso(d.value);if(v)pk.value=v;try{pk.showPicker()}catch(e){pk.focus();pk.click()}};
-   pk.addEventListener('change',()=>{if(pk.value){d.value=pk.value.split('-').reverse().join('/');upd();setDirty(true)}})}
+   pk.addEventListener('change',()=>{if(pk.value){d.value=pk.value.split('-').reverse().join('/');d.dataset.pv=d.value;upd();setDirty(true)}})}
   if($('#f_mo_t'))dmyWire('f_mo');
   $('#cx').onclick=()=>go(p?'patient':'list',p?p.id:null);
   if(p)$('#delP').onclick=async()=>{
@@ -867,7 +901,7 @@ function renderPatientForm(){
     const now=Date.now(),id=p?p.id:uid();
     const obj={...(p||{}),id,name,dob,sex,phone:$('#f_phone').value.trim(),address:$('#f_addr').value.trim(),genDx:$('#f_gdx').value.trim(),impression:$('#f_imp').value.trim(),weight:$('#f_wt').value.trim(),height:$('#f_ht').value.trim(),measuredOn:$('#f_mo').value||today(),createdAt:p?.createdAt||now,createdOn:p?.createdOn||today(),updatedAt:now};
     const btn=f.querySelector('[type=submit]');btn.disabled=true;
-    if(await save('patients/'+id,obj)){S.patients.set(id,obj);setDirty(false);toast(p?'Patient profile saved':'Patient registered');go('patient',id)}
+    if(await save('patients/'+id,obj)){S.patients.set(id,obj);drDel(dk);setDirty(false);toast(p?'Patient profile saved':'Patient registered');go('patient',id)}
     btn.disabled=false;
   };
 }
@@ -997,7 +1031,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='16 Dec 2026 · cloud 14';
+const APPVER='16 Dec 2026 · cloud 16';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1319,7 +1353,7 @@ function renderBookDay(){
     <span class="sp"></span>
     ${isSec()?'':`<button class="btn sec sm" id="bkLogB">🕘 التعديلات <span class="bdg" id="bkLogN"></span></button>`}
     <button class="btn pri" id="bkAdd" hidden>+ حجز جديد</button></div>
-   <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="auto" autocomplete="off"><div id="bkRes"></div></div>
+   <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="rtl" autocomplete="off"><div id="bkRes"></div></div>
    ${ed?'':'<p class="ro">👁 يوم فات — عرض بس من غير تعديل</p>'}
    ${closedWhy(B.date)?`<p class="ro cl">🔒 العيادة مغلقة في اليوم ده — ${h(closedWhy(B.date))}</p>`:''}
    <div id="bkBody"></div></div>`;
@@ -1332,6 +1366,7 @@ function renderBookDay(){
   drawBookings();
 }
 function drawBookings(){
+  if(B.openDraft&&B.loaded){const id=B.openDraft;B.openDraft=null;if(B.list.find(x=>x.id===id)){B.edit=id;B.prefill=null;go('bookForm');return}else{drDel('bf:'+id);toast('الحجز ده مبقاش موجود — المسودة اتمسحت',true)}}
   const el=$('#bkBody');if(!el)return;
   if(!B.loaded){el.innerHTML='<p class="muted">جاري تحميل الحجوزات…</p>';return}
   const L=active(),X=B.list.filter(a=>a.cancelled),ed=canEdit(B.date),why=closedWhy(B.date),cap=capOf(B.date),free=Math.max(0,cap-L.length);
@@ -1413,11 +1448,11 @@ async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;
     const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0};st.n++;st[kCat(a.kind)]++});
     for(const d in by){by[d].updatedAt=Date.now();B.stats[d]=by[d];await S.db.doc('dayStats/'+d).set(by[d])}
     await bkCfgSave({statsV:2});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
-function renderCal(){calSub();calBackfill();
+function renderCal(){calSub();calBackfill();setTimeout(()=>{if(S.view==='bookings')drBar()},0);
   app.innerHTML=`<div class="bk" dir="rtl"><div class="bkh"><h1>الحجوزات</h1><span class="sp"></span>
     ${isSec()?'':`<button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
     <button class="btn pri" id="calToday">النهارده</button></div>
-    <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="auto" autocomplete="off"><div id="bkRes"></div></div>
+    <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="rtl" autocomplete="off"><div id="bkRes"></div></div>
     <div class="callg"><span><i class="dot g"></i>فيه مكان</span><span><i class="dot o"></i>قرب يتملى</span><span><i class="dot r"></i>كامل</span><span><i class="dot x"></i>مغلق</span><span>ج جديد · ع إعادة · م مستعجل</span></div>
     ${isSec()?'':'<button class="lnk" id="calPrev">↥ اعرض الشهر اللي قبله</button>'}
     <div id="calBody"></div></div>`;
@@ -1443,17 +1478,20 @@ function renderBookForm(){
   if(pf&&e.kind&&(e.fee===''||e.fee==null)){const f=B.cfg.prices[e.kind];e.fee=f!=null?f:''}
   app.innerHTML=`<form class="card form" id="bf" novalidate autocomplete="off" dir="rtl"><h2 style="margin:0 0 12px">${a?'تعديل الحجز':'حجز جديد'}</h2>
    <label>نوع الكشف</label><div class="kinds2">${KCOLS.map(col=>`<div class="kcol">${col.map(k=>{const [,bg,fg]=kCol(k);const pr=B.cfg.prices[k];return `<label class="kc" style="--kb:${bg};--kf:${fg}"><input type="radio" name="bk_k" value="${h(k)}" ${e.kind===k?'checked':''}><span>${h(k)}${pr!=null&&pr!==''?`<small>${money(pr)}</small>`:''}</span></label>`}).join('')}</div>`).join('')}</div>
-   <div class="fg" style="margin-top:12px"><div class="full" style="position:relative"><label for="bk_name">الاسم</label><input id="bk_name" dir="auto" value="${h(e.name)}" placeholder="اكتب الاسم — المرضى المسجلين هيظهروا تحت"><div class="sug" id="bkSug"></div><div class="muted" id="bkLink" style="font-size:13px;margin-top:4px"></div></div>
+   <div class="fg" style="margin-top:12px"><div class="full" style="position:relative"><label for="bk_name">الاسم</label><input id="bk_name" dir="rtl" value="${h(e.name)}" placeholder="اكتب الاسم — المرضى المسجلين هيظهروا تحت"><div class="sug" id="bkSug"></div><div class="muted" id="bkLink" style="font-size:13px;margin-top:4px"></div></div>
    <div><label for="bk_dob_t">تاريخ الميلاد</label>${dmyField('bk_dob',e.dob)}</div>
    <div><label for="bk_phone">التليفون</label><input id="bk_phone" inputmode="tel" dir="ltr" value="${h(e.phone)}"></div>
-   <div><label for="bk_city">العنوان</label><input id="bk_city" dir="auto" value="${h(e.city)}"></div>
+   <div><label for="bk_city">العنوان</label><input id="bk_city" dir="rtl" value="${h(e.city)}"></div>
    <div><label for="bk_fee">المبلغ (جنيه)</label><input id="bk_fee" inputmode="numeric" dir="ltr" value="${h(e.fee)}"></div>
    <div><label for="bk_date_t">يوم الحجز</label>${dmyField('bk_date',e.date,true)}</div>
-   <div class="full"><label for="bk_note">ملاحظة</label><input id="bk_note" dir="auto" value="${h(e.note||'')}"></div></div>
+   <div class="full"><label for="bk_note">ملاحظة</label><input id="bk_note" dir="rtl" value="${h(e.note||'')}"></div></div>
    <div class="err" id="bkErr"></div>
    <div class="actions"><button class="btn pri" type="submit">${a?'حفظ':'إضافة الحجز'}</button><button class="btn" type="button" id="bkCx">إلغاء</button></div></form>`;
-  dmyWire('bk_dob');dmyWire('bk_date');
-  let pid=e.patientId||null,feeTouched=!!a;if(pf)B.prefill=null;const link=()=>{$('#bkLink').innerHTML=pid?'✓ مربوط بملف مريض مسجل <button type="button" class="lnk" id="bkUnl">فك الربط</button>':'';if($('#bkUnl'))$('#bkUnl').onclick=()=>{pid=null;link()}};link();
+  const dk='bf:'+(a?a.id:'new'),dft=pf?null:drGet(dk);let pid=e.patientId||null,feeTouched=!!a;
+  if(dft){drRestore($('#bf'),dft);if('pid' in dft)pid=dft.pid;if(dft.ft)feeTouched=true;
+    const bn=document.createElement('div');bn.className='drn';bn.innerHTML=`📝 ده حجز اتكتب يوم <b dir="ltr">${h(drWhen(dft.t))}</b> ولسه متحفظش — دوس «${a?'حفظ':'إضافة الحجز'}» عشان يتحفظ. <button type="button" class="lnk" id="drX">امسح المسودة</button>`;
+    $('#bf h2').after(bn);$('#drX').onclick=()=>{drDel(dk);renderBookForm()}}
+  dmyWire('bk_dob');dmyWire('bk_date');if(pf)B.prefill=null;const link=()=>{$('#bkLink').innerHTML=pid?'✓ مربوط بملف مريض مسجل <button type="button" class="lnk" id="bkUnl">فك الربط</button>':'';if($('#bkUnl'))$('#bkUnl').onclick=()=>{pid=null;link()}};link();
   $('#bk_fee').oninput=()=>feeTouched=true;
   document.querySelectorAll('[name=bk_k]').forEach(r=>r.onchange=()=>{if(!feeTouched){const f=B.cfg.prices[r.value];$('#bk_fee').value=f!=null?f:''}});
   const src=()=>isSec()?[...B.dir.values()]:[...S.patients.values()];
@@ -1462,8 +1500,10 @@ function renderBookForm(){
     const qs=q.replace(/ /g,'');const m=src().filter(p=>{const n=arN(p.name);return n.includes(q)||n.replace(/ /g,'').includes(qs)}).slice(0,6);
     sg.innerHTML=m.map(p=>`<button type="button" data-p="${h(p.id)}"><b dir="auto">${h(p.name)}</b> <span class="muted" dir="ltr">${p.dob?h(ageTxt(p.dob))+' · ':''}${h(p.phone||'')} ${h(p.address||'')}</span></button>`).join('');
     sg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=src().find(x=>x.id===b.dataset.p);if(!p)return;pid=p.id;nm.value=p.name;$('#bk_phone').value=p.phone||'';$('#bk_city').value=p.address||'';
-      $('#bk_dob_t').value=isoDmy(p.dob);$('#bk_dob').value=p.dob||'';sg.innerHTML='';link()})};
-  $('#bkCx').onclick=()=>go(B.date?'bookDay':'bookings');
+      $('#bk_dob_t').value=isoDmy(p.dob);$('#bk_dob_t').dataset.pv=$('#bk_dob_t').value;$('#bk_dob').value=p.dob||'';sg.innerHTML='';link();drSave()})};
+  const drSave=drWatch($('#bf'),dk,()=>({pid,ft:feeTouched,od:a?a.date:null}));
+  const hasTxt=()=>['bk_name','bk_phone','bk_city','bk_note','bk_dob_t'].some(i=>($('#'+i).value||'').trim())||!!document.querySelector('[name=bk_k]:checked');
+  $('#bkCx').onclick=async()=>{const d=drGet(dk);if(d&&hasTxt()){const r=await dialog(a?'التعديلات متحفظتش':'الحجز متحفظش',`<p dir="rtl">تحب نسيبه مسودة ترجعله بعدين، ولا نمسحه؟</p>`,[['رجوع','',0],['امسحه','',1],['سيبه مسودة','pri',2]]);if(!r)return;if(r===1)drDel(dk)}else drDel(dk);go(B.date?'bookDay':'bookings')};
   $('#bf').onsubmit=async ev=>{ev.preventDefault();const kind=(document.querySelector('[name=bk_k]:checked')||{}).value||'';const name=nm.value.trim();const date=$('#bk_date').value;
     const err=!kind?'اختار نوع الكشف.':!name?'اكتب الاسم.':!date?'اكتب يوم الحجز بالشكل ده: يوم/شهر/سنة.':!canEdit(date)?'الحجز متاح للنهارده والأيام الجاية بس.':($('#bk_dob_t').value&&!$('#bk_dob').value)?'تاريخ الميلاد لازم يبقى يوم/شهر/سنة.':'';
     $('#bkErr').textContent=err;if(err)return;
@@ -1476,7 +1516,7 @@ function renderBookForm(){
     const na={...base,date,kind,name,dob:$('#bk_dob').value,phone:$('#bk_phone').value.trim(),city:$('#bk_city').value.trim(),fee:$('#bk_fee').value.trim(),note:$('#bk_note').value.trim(),patientId:pid,order};
     const btn=ev.submitter||$('#bf [type=submit]');btn.disabled=true;
     if(await bkSave(na)){const ch=a?['kind','name','dob','phone','city','fee','date','note'].filter(k=>(a[k]||'')!==(na[k]||'')).map(k=>k==='date'?`اليوم ${isoDmy(a.date)} ← ${isoDmy(na.date)}`:`${({kind:'النوع',name:'الاسم',dob:'الميلاد',phone:'التليفون',city:'العنوان',fee:'المبلغ',note:'ملاحظة'})[k]||k}: ${a[k]||'—'} ← ${na[k]||'—'}`).join(' · '):'';
-      bkLogAdd(a?(a.date!==na.date?'reschedule':'edit'):'add',na,a?ch:`${kind} · ${na.fee===''?'—':money(na.fee)}`);toast(a?'اتعدل الحجز':'اتضاف الحجز');bkStats(date);if(a&&a.date!==date)bkStats(a.date);B.date=date;go('bookDay')}else btn.disabled=false};
+      bkLogAdd(a?(a.date!==na.date?'reschedule':'edit'):'add',na,a?ch:`${kind} · ${na.fee===''?'—':money(na.fee)}`);drDel(dk);toast(a?'اتعدل الحجز':'اتضاف الحجز');bkStats(date);if(a&&a.date!==date)bkStats(a.date);B.date=date;go('bookDay')}else btn.disabled=false};
   if(!a)nm.focus();
 }
 /* change log: doctor only */
