@@ -120,7 +120,11 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .pnotes .rt:focus{box-shadow:none}
 
 /* bookings */
-.bkgT{font-size:.85em;font-weight:600;opacity:.95}
+.wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
+.wapv{white-space:pre-wrap;background:light-dark(#dcf8c6,#1f3b2a);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:6px;direction:rtl}
+
+.bkgT{font-size:.85em;font-weight:700;background:#ff7a1a;color:#fff;border-radius:999px;padding:1px 8px}.bkgT:empty{display:none}
 .bkr .ib.wa{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.18)}
 .bkr .ib.wa svg{width:30px;height:30px}
 
@@ -1045,7 +1049,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 20';
+const APPVER='17 Dec 2026 · cloud 21';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1329,7 +1333,7 @@ const closedWhy=d=>{if((B.cfg.weekOff||[]).includes(wDay(d)))return 'راحة أ
 const capOf=d=>{const v=(B.cfg.capDay||{})[d];return v!=null?+v:(+B.cfg.cap||0)};
 async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
   B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
-async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,updatedAt:Date.now()})}
+async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
 const dayName=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){return ''}};
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
@@ -1338,7 +1342,9 @@ const secMin=()=>addDays(today(),-14);
 const canEdit=d=>!isSec()||d>=today();
 const canSee=d=>!isSec()||d>=secMin();
 const waNum=t=>{let d=arN(t).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='2'+d;else if(d.length===10&&d.startsWith('1'))d='20'+d;return d};
-const waText=a=>`السلام عليكم\nمعكم عيادة دكتور/ عماد فتحي - استشاري طب الأطفال وحديثي الولادة\nنذكركم بموعد الكشف يوم ${dayName(a.date)} الموافق ${isoDmy(a.date)} من 4-7م\nالكشف حسب الحضور`;
+const WA_DEF='السلام عليكم\nمعكم عيادة دكتور/ عماد فتحي - استشاري طب الأطفال وحديثي الولادة\nنذكركم بموعد الكشف يوم {اليوم} الموافق {التاريخ} من 4-7م\nالكشف حسب الحضور';
+const waFill=(t,a)=>String(t||WA_DEF).replace(/\{اليوم\}/g,dayName(a.date)).replace(/\{التاريخ\}/g,isoDmy(a.date)).replace(/\{الاسم\}/g,a.name||'');
+const waText=a=>waFill(B.cfg.waMsg,a);
 const waLink=a=>`https://wa.me/${waNum(a.phone)}?text=${encodeURIComponent(waText(a))}`;
 const qOnce=(c,f,v)=>new Promise(res=>{let u=null,done=false;try{u=S.db.collection(c).where(f,'==',v).onSnapshot(sn=>{if(done)return;done=true;res(sn.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u&&u()}catch(e){}},0)},()=>{if(!done){done=true;res([])}})}catch(e){res([])}});
 const phoneKey=t=>{const d=arN(t).replace(/\D/g,'');return d.length>=10?d.slice(-10):d};
@@ -1593,6 +1599,11 @@ async function bkSettings(){
     <div class="clad"><div><label for="clF_t">من</label>${dmyField('clF','',true)}</div><div><label for="clT_t">إلى <span class="muted">(اختياري)</span></label>${dmyField('clT','',true)}</div><div><label for="clR">السبب</label><input id="clR" placeholder="سفر، عيد…"></div></div>
     <p style="margin:18px 0 8px"><b>الأسعار</b> <span class="muted">(بتنزل لوحدها مع نوع الكشف، وممكن تتغير لأي مريض)</span></p>
     <div class="prz2">${KCOLS.map(col=>`<div class="prz">${col.map(k=>{const [,bg,fg]=kCol(k);return `<label dir="rtl" style="--kb:${bg};--kf:${fg}"><span class="pk">${h(k)}</span><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}" placeholder="EGP"></label>`}).join('')}</div>`).join('')}</div>
+    <p style="margin:18px 0 6px"><b>رسالة تذكير الواتساب</b></p>
+    <textarea id="waMsg" dir="rtl" rows="5" style="width:100%">${h(B.cfg.waMsg||WA_DEF)}</textarea>
+    <div class="wat"><span class="muted">دوس عشان تحط في مكان الماوس:</span> <button type="button" class="chip" data-ins="{اليوم}">{اليوم}</button><button type="button" class="chip" data-ins="{التاريخ}">{التاريخ}</button><button type="button" class="chip" data-ins="{الاسم}">{الاسم}</button><button type="button" class="lnk" id="waDef">رجّع الرسالة الأصلية</button></div>
+    <p class="muted" style="font-size:13px;margin:4px 0 4px">{اليوم} و{التاريخ} لازم يفضلوا في الرسالة — بيتغيروا لوحدهم ليوم وتاريخ الحجز. {الاسم} اختياري.</p>
+    <div class="wapv" id="waPv"></div><div class="err" id="waErr"></div>
     <p style="margin:18px 0 6px"><b>حساب السكرتيرة</b></p>
     ${cur?`<p style="margin:0 0 6px">✓ الحساب شغال: <b dir="auto">${h(cur.username||cur.name||'السكرتيرة')}</b></p>
       <div class="acct"><label><input type="radio" name="acA" value="" checked> سيبه زي ما هو</label>
@@ -1603,13 +1614,19 @@ async function bkSettings(){
     <div id="acF" ${cur?'hidden':''}><div id="acU"><label for="acUser">اسم المستخدم</label><input id="acUser" dir="auto" autocomplete="off" value="" placeholder="مثلاً: منى"></div>
       <label for="acPw">الباسورد <span class="muted">(6 حروف أو أرقام على الأقل)</span></label><input id="acPw" type="text" dir="ltr" autocomplete="off">
       <label for="acPw2">تأكيد الباسورد</label><input id="acPw2" type="text" dir="ltr" autocomplete="off"></div></div>`,[['قفل','',0],['حفظ','pri',1]]);
-  dmyWire('clF');dmyWire('clT');const r=await pr;
+  dmyWire('clF');dmyWire('clT');
+  {const ta=$('#waMsg'),pv=()=>{const d=addDays(today(),2);$('#waPv').textContent=waFill(ta.value.trim()||WA_DEF,{date:d,name:'محمد أحمد'});const ok=/\{اليوم\}/.test(ta.value)&&/\{التاريخ\}/.test(ta.value);$('#waErr').textContent=ok?'':'⚠ لازم الرسالة يكون فيها {اليوم} و{التاريخ}.'};
+   ta.oninput=pv;pv();document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=b.dataset.ins,i=ta.selectionStart??ta.value.length,j=ta.selectionEnd??i;ta.value=ta.value.slice(0,i)+t+ta.value.slice(j);ta.focus();ta.selectionStart=ta.selectionEnd=i+t.length;pv()});
+   $('#waDef').onclick=()=>{ta.value=WA_DEF;pv()};
+   const sb=[...document.querySelectorAll('#dlgA button')].pop();if(sb){const oc=sb.onclick;sb.onclick=ev=>{if(!(/\{اليوم\}/.test(ta.value)&&/\{التاريخ\}/.test(ta.value))){ev.preventDefault();ev.stopImmediatePropagation();$('#waErr').textContent='⚠ لازم الرسالة يكون فيها {اليوم} و{التاريخ} قبل الحفظ.';ta.focus();return}if(oc)return oc.call(sb,ev)}}}
+  const waNew=()=>{const v=$('#waMsg').value.trim();return v===WA_DEF?'':v};let waV='';
+  const _pr=pr.then(r=>{if(r===1)waV=waNew();return r});const r=await _pr;
   if(r!==1)return;
   {const cap=Math.max(0,parseInt(($('#capN').value||'').replace(/\D/g,''))||0);const weekOff=[...document.querySelectorAll('[data-w]')].filter(x=>x.checked).map(x=>+x.dataset.w);
    const closed={...cl};document.querySelectorAll('[data-cl]').forEach(x=>{if(x.checked)delete closed[x.dataset.cl]});
    const f=$('#clF').value,t=$('#clT').value||f,why=($('#clR').value||'').trim();const added=[];
    if(f){for(let d=f;d<=t&&added.length<120;d=addDays(d,1)){closed[d]=why;added.push(d)}}
-   await bkCfgSave({cap,weekOff,closed});
+   await bkCfgSave({cap,weekOff,closed,waMsg:waV});
    const hit=[];for(const d of added){const n=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled).length;if(n)hit.push(isoDmy(d)+' ('+n+')')}
    if(hit.length)await dialog('في حجوزات في الأيام دي',`<p dir="rtl">قفلت أيام فيها حجوزات: ${h(hit.join('، '))}. الحجوزات دي هتفضل موجودة، والسكرتيرة هتشوفها في يوم مقفول عشان تنقلها.</p>`,[['تمام','pri',0]])}
   const prices={};document.querySelectorAll('.prz [data-k]').forEach(i=>{const v=i.value.trim();if(v!=='')prices[i.dataset.k]=+v||0});
