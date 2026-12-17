@@ -179,7 +179,8 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
 .wapv{white-space:pre-wrap;background:light-dark(#dcf8c6,#1f3b2a);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:6px;direction:rtl}
 
-.bkgT{font-size:.85em;font-weight:700;background:#ff7a1a;color:#fff;border-radius:999px;padding:1px 8px}.bkgT:empty{display:none}
+.hb.bkgb{background:#fff;color:#6a1b9a;font-weight:800;border-color:#fff}.hb.bkgb:hover{background:#f3e5f5}
+.bkgT{display:inline-flex;gap:6px;font-size:.85em;font-weight:700;background:#ff7a1a;color:#fff;border-radius:999px;padding:1px 9px}.bkgT:empty{display:none}.bkgT b{margin-inline-start:1px}
 .bkr .ib.wa{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.18)}
 .bkr .ib.wa svg{width:30px;height:30px}
 
@@ -283,7 +284,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 <button class="hb" id="bkBtn" hidden>Backup settings</button>
 <button class="hb" id="rsBtn" hidden title="Restore a backup file or update from Notion">⤓ Restore</button>
 <button class="hb" id="setBtn" aria-label="Security settings">Security</button>
-<button class="hb" id="bkgBtn" hidden>📅 الحجز <span class="bkgT" id="bkgT" dir="rtl"></span> <span class="bdg" id="bkgN" hidden></span></button>
+<button class="hb bkgb" id="bkgBtn" hidden>📅 Booking System <span class="bkgT" id="bkgT" dir="ltr"></span> <span class="bdg" id="bkgN" hidden></span></button>
 <button class="hb" id="quickRx" title="Quick prescription (no patient file)" aria-label="Quick prescription" style="padding:6px 10px;font-size:18px;min-width:0">💊</button>
 <button class="hb" id="lockBtn" hidden>Lock</button>
 <button class="hb" id="outBtn" hidden>Sign out</button>
@@ -1191,7 +1192,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 53';
+const APPVER='17 Dec 2026 · cloud 54';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1484,7 +1485,7 @@ async function bkHistFill(el){for(const sp of el.querySelectorAll('[data-hist]')
       .sort((x,y)=>y.date.localeCompare(x.date));
     if(!sp.isConnected)continue;
     sp.innerHTML=L.length?`<span class="hhl">زيارات سابقة (${L.length}):</span> `+L.slice(0,6).map(x=>`<span class="hi"><span dir="ltr">${h(isoDmy(x.date))}</span> ${h(x.kind||'')}${x.fee!==''&&x.fee!=null?' <b>'+h(money(x.fee))+'</b>':''}</span>`).join('<span class="hs"> · </span>')+(L.length>6?`<span class="hs"> · </span><span class="hi">+${L.length-6}</span>`:''):''}}
-async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
+async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,nf:0,updatedAt:Date.now()};L.forEach(a=>{st[kCat(a.kind)]++;if(!a.patientId)st.nf++});
   B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
 async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc,waMode}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',waMode:waMode||'img',updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
@@ -1567,7 +1568,7 @@ function renderBookDay(){
    <div class="bkh"><button class="btn sec sm" id="bkCal">📅 الكالندر</button>
     <div class="bkd"><button class="btn sec sm" id="bkPrev" aria-label="اليوم اللي قبله" ${prevOk?'':'disabled'}><span dir="ltr">→</span></button>
      <button class="btn sec sm bkdate" id="bkPick"><b>${h(isoDmy(B.date))}</b> <span dir="rtl">${h(dayName(B.date))}</span></button><input type="date" id="bkDateP" class="dobp" tabindex="-1" aria-hidden="true" ${isSec()?`min="${secMin()}"`:''}>
-     <button class="btn sec sm" id="bkNext" aria-label="اليوم اللي بعده"><span dir="ltr">←</span></button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">النهارده</button>':''}</div>
+     <button class="btn sec sm" id="bkNext" aria-label="اليوم اللي بعده"><span dir="ltr">←</span></button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">اليوم</button>':''}</div>
     <span class="sp"></span>
     ${isSec()?'':`<button class="btn sec sm" id="bkLogB">🕘 التعديلات <span class="bdg" id="bkLogN"></span></button>`}
     <button class="btn pri" id="bkAdd" hidden>+ حجز جديد</button></div>
@@ -1687,19 +1688,19 @@ const WA_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function calMonths(){const cur=today().slice(0,7);const first=isSec()?secMin().slice(0,7):(B.calFrom||cur);const out=[];for(let m=first;m<=ymAdd(cur,6);m=ymAdd(m,1))out.push(m);return out}
-function bkHdr(){const el=$('#bkgT');if(!el)return;const td=today();let n=0,d=0;for(const k in B.stats){const st=B.stats[k];if(k>=td&&st&&st.n>0){n+=st.n;d++}}
-  el.textContent=n?`${n}ح - ${d}ي`:'';$('#bkgBtn').title=n?`${n} حجز في ${d} يوم من النهارده ولقدام`:''}
+function bkHdr(){const el=$('#bkgT');if(!el)return;const td=today();let n=0,d=0,nf=0;for(const k in B.stats){const st=B.stats[k];if(k>=td&&st&&st.n>0){n+=st.n;d++;nf+=st.nf||0}}
+  el.innerHTML=n?`<span>N<b>${nf}</b></span><span>B<b>${n}</b></span><span>D<b>${d}</b></span>`:'';$('#bkgBtn').title=n?`من اليوم ولقدام: N = ${nf} حالة جديدة من غير ملف · B = ${n} حجز · D = ${d} يوم فيهم حجز`:''}
 function calSub(){const ms=calMonths();B.calSubs=B.calSubs||{};
   ms.forEach(ym=>{if(B.calSubs[ym])return;B.calSubs[ym]=S.db.collection('dayStats').where('ym','==',ym).onSnapshot(sn=>{sn.docs.forEach(d=>{B.stats[d.id]=d.data()});bkHdr();if(S.view==='bookings')drawCal()},e=>console.warn(e))})}
-async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;B.backfilling=true;
+async function calBackfill(){if(isSec()||B.cfg.statsV===3||B.backfilling)return;B.backfilling=true;
   try{let all=[];if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>all.push(d.data()))}else if(S.db.dump){all=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}
-    const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0};st.n++;st[kCat(a.kind)]++});
+    const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0,nf:0};st.n++;st[kCat(a.kind)]++;if(!a.patientId)st.nf++});
     for(const d in by){by[d].updatedAt=Date.now();B.stats[d]=by[d];await S.db.doc('dayStats/'+d).set(by[d])}
-    await bkCfgSave({statsV:2});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
+    await bkCfgSave({statsV:3});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
 function renderCal(){calSub();calBackfill();setTimeout(()=>{if(S.view==='bookings')drBar()},0);
   app.innerHTML=`<div class="bk" dir="rtl"><div class="bkh"><h1>الحجوزات</h1><span class="sp"></span>
     ${isSec()?'':`<button class="btn ghost sm" id="bkImp" title="استيراد حجوزات من ملف Notion (CSV أو ZIP أو HTML)">📥 استيراد من Notion</button><button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
-    <button class="btn pri" id="calToday">النهارده</button></div>
+    <button class="btn pri" id="calToday">اليوم</button></div>
     <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="rtl" autocomplete="off"><div id="bkRes"></div></div>
     <div class="callg"><span><i class="dot g"></i>فيه مكان</span><span><i class="dot o"></i>قرب يتملى</span><span><i class="dot r"></i>كامل</span><span><i class="dot x"></i>مغلق</span><span>ج جديد · ع إعادة · م مستعجل</span></div>
     ${isSec()?'':'<button class="lnk" id="calPrev">↥ اعرض الشهر اللي قبله</button>'}
@@ -1816,7 +1817,7 @@ async function bkImport(){
   const sel=k=>`<select id="im_${k}"><option value="-1">— مش موجود —</option>${hd.map((x,i)=>`<option value="${i}" ${g[k]===i?'selected':''}>${h(x||('عمود '+(i+1)))}</option>`).join('')}</select>`;
   const pr=dialog('📥 استيراد حجوزات من Notion',`<div dir="rtl"><p class="muted" style="margin-top:0;font-size:14px">لقيت <b>${rows.length}</b> صف في <span dir="ltr">${h(tb.name.split('/').pop())}</span>. اختار كل خانة تيجي من أنهي عمود:</p>
     <div class="imgrid">${IMPF.map(([k,l,,req])=>`<label for="im_${k}">${l}${req?' *':''}</label>${sel(k)}`).join('')}</div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من النهارده ولقدام بس</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من اليوم ولقدام بس</label>
     <div id="imPv" class="impv"></div><div class="err" id="imErr"></div></div>`,[['إلغاء','',0],['التالي','pri',1]]);
   let mdy=false;const col=k=>+$('#im_'+k).value;
   const build=()=>{const c={};IMPF.forEach(([k])=>c[k]=col(k));
@@ -1852,7 +1853,7 @@ async function bkImport(){
   const fileKeys=new Set(items.map(b=>b.nk));const stale=ex.filter(a=>a&&a.imported==='notion'&&a.nk&&!fileKeys.has(a.nk));
   if(!add.length&&!stale.length){await dialog('مفيش حجوزات جديدة',`<p dir="rtl">كل الحجوزات اللي في الملف (${items.length}) موجودة في البرنامج بالفعل — مفيش حاجة هتتضاف.</p>`,[['تمام','pri',0]]);return}
   const dd=new Set(add.map(a=>a.date)),fut=add.filter(a=>a.date>=today()).length,lk=add.filter(a=>a.patientId).length;
-  const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من النهارده ولقدام)`:''}.</p>
+  const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من اليوم ولقدام)`:''}.</p>
      <p class="muted" style="font-size:14px;margin:4px 0">${lk} حجز اتربط بملف المريض (الاسم والتليفون وتاريخ الميلاد اتاخدوا من البرنامج) · ${add.length-lk} من غير ملف${dup?` · ${dup} موجودين قبل كده ومش هيتكرروا`:''}</p>
      ${st.review.length?`<details style="margin:6px 0"><summary style="cursor:pointer;color:#e65100;font-weight:700">⚠ ${st.review.length} محتاجين مراجعة</summary><div style="font-size:13px;line-height:1.7">${st.review.map(h).join('<br>')}</div></details>`:''}
      ${stale.length?`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:500;color:#b71c1c"><input type="checkbox" id="imStale" style="width:auto;min-height:0;margin-top:4px"> امسح ${stale.length} حجز كانوا اتنقلوا قبل كده من Notion ومش موجودين في الملف ده</label>`:''}
@@ -2016,7 +2017,7 @@ async function bkPatient(a,quiet){
     else if(cand.length&&quiet)return null;
     let made=false;if(!p){const now=Date.now();p={id:uid(),name:a.name,dob:a.dob||'',sex:'',phone:a.phone||'',address:a.city||'',genDx:'',impression:'',weight:'',height:'',measuredOn:'',createdAt:now,createdOn:a.date,updatedAt:now,source:'booking'};
       if(!(await save('patients/'+p.id,p)))return null;S.patients.set(p.id,p);made=true}
-    await bkSave({...a,patientId:p.id,...(made?{newFile:true}:{})})}
+    await bkSave({...a,patientId:p.id,...(made?{newFile:true}:{})});bkStats(a.date)}
   return p;
 }
 async function openFromBooking(a){
