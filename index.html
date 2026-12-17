@@ -1170,7 +1170,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 49';
+const APPVER='17 Dec 2026 · cloud 50';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1860,7 +1860,7 @@ function renderBookForm(){
    <div><label for="bk_date_t">يوم الحجز</label>${dmyField('bk_date',e.date,true)}</div>
    <div class="full"><label for="bk_note">ملاحظة</label><input id="bk_note" dir="rtl" value="${h(e.note||'')}"></div></div>
    <div class="err" id="bkErr"></div>
-   <div class="actions"><button class="btn pri" type="submit">${a?'حفظ':'إضافة الحجز'}</button><button class="btn" type="button" id="bkCx">إلغاء</button></div></form>`;
+   <div class="actions"><button class="btn pri" type="submit">${a?'حفظ':'إضافة الحجز'}</button><button class="btn" type="button" id="bkCx" title="ارجع من غير ما تحفظ التعديل — الحجز نفسه مش بيتلغي">رجوع</button></div></form>`;
   const dk='bf:'+(a?a.id:'new'),dft=pf?null:drGet(dk);let pid=e.patientId||null,feeTouched=!!a;
   if(dft){drRestore($('#bf'),dft);if('pid' in dft)pid=dft.pid;if(dft.ft)feeTouched=true;
     const bn=document.createElement('div');bn.className='drn';bn.innerHTML=`📝 ده حجز اتكتب يوم <b dir="ltr">${h(drWhen(dft.t))}</b> ولسه متحفظش — دوس «${a?'حفظ':'إضافة الحجز'}» عشان يتحفظ. <button type="button" class="lnk" id="drX">امسح المسودة</button>`;
