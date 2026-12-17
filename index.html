@@ -136,6 +136,22 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .stb{cursor:pointer;font:inherit;text-align:inherit}.stb:hover{border-color:var(--acc)}
 .htl{width:100%;border-collapse:collapse;margin:8px 0}.htl td{padding:4px 6px;border-bottom:1px solid var(--line)}.htl input{width:90px;min-height:32px;padding:2px 6px}
 .htl tr.bad td{color:#d32f2f;font-weight:700}.htl tr.bad input{border-color:#d32f2f;color:#d32f2f}.htl tr.cur td{background:light-dark(#fff8e1,#3a3220)}
+
+.pinl{list-style:decimal;margin:4px 0 6px;padding-inline-start:26px;color:#1565c0;font-size:18px;font-weight:700;line-height:1.45}
+.pinl li{padding:1px 0}.pinl li::marker{color:#1565c0;font-weight:800}
+.pinl button{all:unset;cursor:pointer;opacity:.45;font-size:12px;margin-inline-start:8px;color:var(--mute)}.pinl button:hover{opacity:1;color:#d32f2f}
+.rt#pp_genDx,.rt#pv_genDx{font-size:17px}
+.gdxw{background:light-dark(#fffaf3,#2b1a0b);border-radius:10px;padding:4px 12px 2px}.gdxw .rt{background:transparent!important;border:0!important;box-shadow:none!important;padding-inline:0}
+.dxw{border:1px solid var(--line);border-radius:10px;background:light-dark(#fff1e0,#4a3014);padding:6px 12px}
+.dxw .rt{border:0!important;background:transparent!important;padding:0 0 4px;min-height:34px;box-shadow:none!important}
+.dxl{margin:0;padding-inline-start:26px;line-height:1.5}.dxl li{padding:1px 0}
+.dxl .pd,.dxp li{color:#e65100;font-weight:800}.dxl .pd::marker{color:#e65100}
+.dxp{margin:0 0 2px}
+.rt.dxe{counter-reset:dxn}.rt.dxe>div{counter-increment:dxn;padding-inline-start:26px;position:relative}
+.rt.dxe>div::before{content:counter(dxn) '.';position:absolute;inset-inline-start:0;width:22px;text-align:end;color:var(--mute);font-weight:700}
+.rt.dxe>div:has(>br:only-child){counter-increment:none}.rt.dxe>div:has(>br:only-child)::before{content:''}
+.imgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}.imgrid label{margin:0;font-weight:600}.imgrid select{min-height:36px}
+.impv{margin-top:8px}.imt{width:100%;border-collapse:collapse;font-size:13px}.imt th,.imt td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:start}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
@@ -671,6 +687,14 @@ function render(){
 
 /* ===== pinned diagnoses: shown in every visit and with the general diagnosis ===== */
 const pinsOf=p=>Array.isArray(p&&p.pinDx)?p.pinDx.filter(Boolean):[];
+const dxStrip=l=>String(l||'').replace(/^\s*(\d+\s*[.)\-–]|[-•*])\s*/,'').trim();
+const dxKey=l=>rtPlain(dxStrip(l)).toLowerCase().replace(/\s+/g,' ').trim();
+const pinOl=(p,ed,cls)=>{const L=pinsOf(p);return L.length?`<ol class="pinl ${cls||''}">${L.map((x,i)=>`<li dir="auto"><span>${h(x)}</span>${ed?`<button type="button" data-unpin="${i}" title="Unpin">✕</button>`:''}</li>`).join('')}</ol>`:''};
+/* visit diagnosis: pinned ones first (orange), then this visit's own lines, all numbered */
+const dxShow=(p,text)=>{const pins=pinsOf(p),pk=new Set(pins.map(dxKey));const own=String(text||'').split('\n').map(dxStrip).filter(l=>rtPlain(l).trim()&&!pk.has(dxKey(l)));
+  if(!pins.length&&!own.length)return '';return `<ol class="dxl">${pins.map(x=>`<li class="pd" dir="auto">📌 ${h(x)}</li>`).join('')}${own.map(l=>`<li dir="auto">${RTX(l)}</li>`).join('')}</ol>`};
+const dxPinsHTML=p=>{const L=pinsOf(p);return L.length?`<ol class="dxl dxp">${L.map(x=>`<li class="pd" dir="auto">📌 ${h(x)}</li>`).join('')}</ol>`:''};
+const dxOwn=(p,text)=>{const pk=new Set(pinsOf(p).map(dxKey));return String(text||'').split('\n').map(dxStrip).filter(l=>!l.trim()||!pk.has(dxKey(l))).join('\n').replace(/^\n+|\n+$/g,'')};
 const pinsHTML=(p,ed)=>{const L=pinsOf(p);return L.length?`<div class="pins"><b>📌 Pinned diagnosis</b>${L.map((x,i)=>`<span class="pin" dir="auto">${h(x)}${ed?`<button type="button" data-unpin="${i}" title="Unpin">✕</button>`:''}</span>`).join('')}</div>`:''};
 async function pinSave(pid,list){const cur=S.patients.get(pid);if(!cur)return false;const seen=new Set();const L=list.map(x=>String(x||'').trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()));
   const np={...cur,pinDx:L,updatedAt:Date.now()};if(await save('patients/'+pid,np)){S.patients.set(pid,np);return true}return false}
@@ -729,7 +753,7 @@ function renderPatient(){
   const keepScroll=$('#vlist')?$('#vlist').scrollTop:0;
   app.innerHTML=`<div class="card ph"><div><h1 dir="auto">${h(p.name)}</h1>
    <div class="facts"><span class="big">${h(ageTxt(p.dob))}</span><span><b>Sex</b>${p.sex==='F'?'Female':p.sex==='M'?'Male':'<span style="color:var(--bad)">Not set</span> <button class="sx" data-sx="M">Boy</button><button class="sx" data-sx="F">Girl</button>'}</span><span><b>Born</b><strong class="fv">${h(fmtD(p.dob))}</strong></span>${p.phone?`<span><b>Phone</b>${h(p.phone)}</span>`:''}${p.address?`<span dir="auto"><b>City</b><strong class="fv">${h(p.address)}</strong></span>`:''}</div>
-   <div class="facts"><span><b>Weight</b>${lw?'<strong class="fv">'+h(lw.wt)+' kg</strong> <span class="muted">('+h(fmtD(lw.date))+')</span>':'—'}</span><span><b>Height</b>${lh?'<strong class="fv">'+h(lh.ht)+' cm</strong> <span class="muted">('+h(fmtD(lh.date))+')</span>':'—'}</span><span><b>Visits</b>${visits.length}</span></div><div class="pnotes"><div class="pnl"><b>General Diagnosis</b>${rtEd('pp_genDx',p.genDx,'pn','Long-term diagnosis, e.g. bronchial asthma','data-pf="genDx"')}<div id="ppPins">${pinsHTML(p,true)}</div></div><div class="pnl"><b>Impression Note</b>${rtEd('pp_impression',p.impression,'pn','Anything that reminds you of this child: appearance, family, a memorable situation…','data-pf="impression"')}</div><span class="note" id="pnSaved"></span></div></div>
+   <div class="facts"><span><b>Weight</b>${lw?'<strong class="fv">'+h(lw.wt)+' kg</strong> <span class="muted">('+h(fmtD(lw.date))+')</span>':'—'}</span><span><b>Height</b>${lh?'<strong class="fv">'+h(lh.ht)+' cm</strong> <span class="muted">('+h(fmtD(lh.date))+')</span>':'—'}</span><span><b>Visits</b>${visits.length}</span></div><div class="pnotes"><div class="pnl gdx"><b>General Diagnosis</b><div id="ppPins">${pinOl(p,true)}</div>${rtEd('pp_genDx',p.genDx,'pn','Long-term diagnosis, e.g. bronchial asthma','data-pf="genDx"')}</div><div class="pnl"><b>Impression Note</b>${rtEd('pp_impression',p.impression,'pn','Anything that reminds you of this child: appearance, family, a memorable situation…','data-pf="impression"')}</div><span class="note" id="pnSaved"></span></div></div>
    <div class="row"><button class="btn ghost" id="bk">← Patients</button><button class="btn" id="ep">Edit profile</button></div></div>
   <div class="split"><section><button class="btn pri nvb" id="nv">+ New visit</button><div class="hh"><h2>Visit history${S.visLoaded&&visits.length?' '+vcBadges(visits.filter(v=>!isWA(v)).length,visits.filter(isWA).length,true):''}</h2><span class="muted" style="font-size:14px">Newest first</span><button class="lnk" id="exA">Expand all</button><button class="lnk" id="coA">Collapse all</button></div>
    <div class="vlist" id="vlist">${!S.visLoaded&&S.db?'<p class="muted">Loading visits…</p>':visits.length?visits.map(v=>visitCard(v,p)).join(''):'<div class="card empty"><h2>No visits yet</h2><p class="muted">Record today\'s visit to start the history.</p></div>'}</div></section>
@@ -752,10 +776,10 @@ function renderPatient(){
 }
 function visitCard(v,p,ref){
   const d=pd(v.date),o=ref||!(S.closed&&S.closed.has(v.id)),c=tcol(v.type);
-  const fl=FIELDS.filter(([k])=>(v[k]||'').trim());
+  const fl=FIELDS.filter(([k])=>(v[k]||'').trim()||(k==='dx'&&pinsOf(p).length));
   return `<article class="card v ${o?'open':''}" data-id="${h(v.id)}" style="--c:${c}">${ref?'':`<button type="button" class="vx" data-del="${h(v.id)}" title="Delete visit" aria-label="Delete visit">✕</button>`}<button class="vh" aria-expanded="${o}"><span class="vd"><b>${d?d.getDate():'?'}</b><span>${d?MON[d.getMonth()]+' '+d.getFullYear():''}</span></span><span><span class="tag">${h(tlab(v.type)||'Visit')}</span> <span class="muted" style="font-size:13px">age ${h(ageTxt(p.dob,v.date))}</span><div class="vs" dir="auto">${h(rtPlain(v.dx?'Dx: '+v.dx:v.cc||(v.history||v.tx||v.notes||'').split('\n')[0]||'No summary'))}</div></span><svg class="chev" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
-  <div class="vb">${pinsHTML(p,false)}${num(v.weight)||num(v.height)||num(v.hc)||num(v.temp)?`<div class="vm">${[['wt',v.weight,'Weight','kg'],['ht',v.height,ageMo(p.dob,v.date)<24?'Length':'Height','cm'],['hc',v.hc,'Head circ.','cm']].map(([i,y,l,u])=>{if(!num(y))return '';const r=p.sex&&lmsAt(i,p.sex,ageMo(p.dob,v.date));return '<span><b>'+l+'</b> '+h(y)+' '+u+(r?' <span class="muted">('+h(pctTxt(zScore(num(y),r.p,r.adj)))+' %ile)</span>':'')+'</span>'}).join('')}${num(v.temp)?'<span><b>Temp</b> '+h(v.temp)+' °C</span>':''}</div>`:''}
-  <div class="vf">${fl.length?fl.map(([k,l])=>`<div class="f-${k} ${k==='next'?'wide nx':(v[k]||'').length>120?'wide':''}"><h4>${l}</h4>${k==='next'?tdShow(v):'<p>'+rtLines(v[k])+'</p>'}</div>`).join(''):'<p class="muted">No details recorded.</p>'}</div>
+  <div class="vb">${num(v.weight)||num(v.height)||num(v.hc)||num(v.temp)?`<div class="vm">${[['wt',v.weight,'Weight','kg'],['ht',v.height,ageMo(p.dob,v.date)<24?'Length':'Height','cm'],['hc',v.hc,'Head circ.','cm']].map(([i,y,l,u])=>{if(!num(y))return '';const r=p.sex&&lmsAt(i,p.sex,ageMo(p.dob,v.date));return '<span><b>'+l+'</b> '+h(y)+' '+u+(r?' <span class="muted">('+h(pctTxt(zScore(num(y),r.p,r.adj)))+' %ile)</span>':'')+'</span>'}).join('')}${num(v.temp)?'<span><b>Temp</b> '+h(v.temp)+' °C</span>':''}</div>`:''}
+  <div class="vf">${fl.length?fl.map(([k,l])=>`<div class="f-${k} ${k==='next'?'wide nx':(v[k]||'').length>120?'wide':''}"><h4>${l}</h4>${k==='next'?tdShow(v):k==='dx'?dxShow(p,v[k]):'<p>'+rtLines(v[k])+'</p>'}</div>`).join(''):'<p class="muted">No details recorded.</p>'}</div>
   <div class="row" style="margin-top:12px"><button class="btn sec" data-edit="${h(v.id)}">View visit</button>${v.rx?`<button class="btn" data-rxv="${h(v.id)}">📄 View prescription</button>`:''}${v.updatedAt?`<span class="muted" style="font-size:13px">Last saved ${h(new Date(v.updatedAt).toLocaleString())}</span>`:''}</div></div></article>`;
 }
 
@@ -981,14 +1005,14 @@ function renderVisitForm(){
   const p=S.patients.get(S.pid);if(!p)return go('list');
   const v=S.vid?S.visits.find(x=>x.id===S.vid):null,first=!v&&!S.visits.length,e=v||{date:today(),type:'Routine Checkup',weight:first?(p.weight||''):'',height:first?(p.height||''):''};
   app.innerHTML=`<form class="card form" id="vf" novalidate><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${v?'View visit':'New visit'}</h2><span class="row" style="gap:8px"><button type="button" class="btn sec" id="toPat">← Patient page</button><button type="button" class="vx" id="delX" title="Delete visit" aria-label="Delete visit" style="position:static" ${v?'':'hidden'}>✕</button></span></div><p class="muted"><span dir="auto">${h(p.name)}</span> · ${h(ageTxt(p.dob))} · ${p.sex==='F'?'Girl':p.sex==='M'?'Boy':''}</p>
-  <div class="pvn"><label for="pv_genDx">General Diagnosis</label>${rtEd('pv_genDx',p.genDx,'pv','Long-term diagnosis, e.g. bronchial asthma')}<div id="pvPins">${pinsHTML(p,true)}</div><label for="pv_impression">Impression Note</label>${rtEd('pv_impression',p.impression,'pv','Anything that reminds you of this child…')}</div>
+  <div class="pvn"><label for="pv_genDx">General Diagnosis</label><div class="gdxw"><div id="pvPins">${pinOl(p,true)}</div>${rtEd('pv_genDx',p.genDx,'pv','Long-term diagnosis, e.g. bronchial asthma')}</div><label for="pv_impression">Impression Note</label>${rtEd('pv_impression',p.impression,'pv','Anything that reminds you of this child…')}</div>
   <div class="sect">Visit</div>
   <div class="fg"><div><label class="req" for="v_date_t">Visit date</label>${dmyField('v_date',e.date)}<div class="note" id="vAge">Age at visit: ${h(ageTxt(p.dob,e.date))}</div><div class="err" id="e_vd"></div></div>
   <div class="full"><label class="req">Visit type</label><div class="types" role="radiogroup">${TYPES.map(([t,c])=>`<label style="--c:${c}"><input type="radio" name="vt" value="${h(t)}" ${e.type===t?'checked':''}><span>${h(tlab(t))}</span></label>`).join('')}</div></div></div>
   <div class="sect">Measurements</div>
   <div class="fg"><div><label for="v_wt">Weight (kg)</label><input id="v_wt" type="number" step="0.01" min="0.3" max="200" inputmode="decimal" value="${h(e.weight)}"></div><div><label for="v_ht">Length / height (cm)</label><input id="v_ht" type="number" step="0.1" min="30" max="220" inputmode="decimal" value="${h(e.height)}"></div><div><label for="v_hc">Head circumference (cm)</label><input id="v_hc" type="number" step="0.1" min="25" max="65" inputmode="decimal" value="${h(e.hc)}"></div><div><label for="v_temp">Temperature (°C)</label><input id="v_temp" type="number" step="0.1" min="30" max="44" inputmode="decimal" value="${h(e.temp)}"></div><div class="note full" id="vPct"></div></div>
   <div class="sect">Clinical notes</div>
-  <div class="fg">${FIELDS.map(([k,l])=>`<div class="full"><label for="v_${k}">${l}${k==='dx'?' <button type="button" class="pinb" id="pinBtn">📌 Pin diagnosis</button>':''}${k==='tx'?' <button type="button" class="rxb" id="rxOpen">💊 Write prescription</button> <button type="button" class="rxb rxv" id="rxView" hidden>📄 View prescription</button>':''}</label>${k==='next'?tdEditor('v_next',e.next):rtEd('v_'+k,e[k],k==='history'?'tall':'')}</div>`).join('')}</div>
+  <div class="fg">${FIELDS.map(([k,l])=>`<div class="full"><label for="v_${k}">${l}${k==='dx'?' <button type="button" class="pinb" id="pinBtn">📌 Pin diagnosis</button>':''}${k==='tx'?' <button type="button" class="rxb" id="rxOpen">💊 Write prescription</button> <button type="button" class="rxb rxv" id="rxView" hidden>📄 View prescription</button>':''}</label>${k==='next'?tdEditor('v_next',e.next):k==='dx'?`<div class="dxw"><div id="dxPins">${dxPinsHTML(p)}</div>${rtEd('v_dx',dxOwn(p,e.dx),'dxe','Type each diagnosis on its own line',`style="counter-reset:dxn ${pinsOf(p).length}"`)}</div>`:rtEd('v_'+k,e[k],k==='history'?'tall':'')}</div>`).join('')}</div>
   <div class="actions"><button class="btn pri" type="button" id="done">✓ Done</button><span class="svst" id="svst">${v?'Changes save automatically':'Saves automatically as you type'}</span><span class="dirty" id="dirtyMark" hidden></span></div></form>`;
   const f=$('#vf');
   const pct=()=>{const d=$('#v_date').value;$('#vAge').textContent='Age at visit: '+ageTxt(p.dob,d);
@@ -1065,18 +1089,21 @@ function renderVisitForm(){
   };
   const rxViewBtn=()=>{const b=$('#rxView');if(b)b.hidden=!F.rx};rxViewBtn();
   $('#rxView').onclick=()=>rxOpen(p,'',$('#v_date').value,F.rx);
-  const pinRef=()=>{const el=$('#pvPins');if(!el)return;el.innerHTML=pinsHTML(S.patients.get(p.id),true);pinWire(el,p.id,pinRef);const ol=$('#ovl');if(ol)ol.querySelectorAll('.vb').forEach(vb=>{const o=vb.querySelector('.pins');const n=pinsHTML(S.patients.get(p.id),false);if(o)o.outerHTML=n;else if(n)vb.insertAdjacentHTML('afterbegin',n)})};
+  const pinRef=()=>{const cp=S.patients.get(p.id);const el=$('#pvPins');if(!el)return;el.innerHTML=pinOl(cp,true);pinWire(el,p.id,pinRef);
+    $('#dxPins').innerHTML=dxPinsHTML(cp);const dx=$('#v_dx');const own=dxOwn(cp,rtVal(dx));if(own!==rtVal(dx).trim()){dx.innerHTML=rtEditHTML(own);dx.classList.toggle('rte',!own.trim());dx.dispatchEvent(new Event('input',{bubbles:true}))}dx.style.counterReset='dxn '+pinsOf(cp).length;
+    const ol=$('#ovl');if(ol)ol.querySelectorAll('.v').forEach(c=>{const x=S.visits.find(y=>y.id===c.dataset.id);if(x)c.outerHTML=visitCard(x,cp,true)});ovlWire()};
   pinWire($('#pvPins'),p.id,pinRef);
   $('#pinBtn').onclick=async()=>{if(await pinDialog(p.id,fv('dx')))pinRef()};
   /* previous visits, opened, under the form for reference */
   {const others=[...S.visits].filter(x=>!v||x.id!==v.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
    if(others.length){const sec=document.createElement('section');sec.className='ovl';sec.id='ovl';
      sec.innerHTML=`<h2>Previous visits <span class="muted" style="font-size:14px;font-weight:500">(${others.length})</span></h2>`+others.map(x=>visitCard(x,p,true)).join('');
-     f.after(sec);
+     f.after(sec);ovlWire()}}
+  function ovlWire(){const sec=$('#ovl');if(!sec)return;
      sec.querySelectorAll('.vh').forEach(b=>b.onclick=()=>{const c=b.parentNode,o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
      sec.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>go('visitForm',p.id,b.dataset.edit));
      sec.querySelectorAll('[data-rxv]').forEach(b=>b.onclick=()=>{const x=S.visits.find(y=>y.id===b.dataset.rxv);if(x&&x.rx)rxOpen(p,'',x.date,x.rx,'view')});
-     sec.querySelectorAll('input[data-td]').forEach(c=>c.disabled=true)}}
+     sec.querySelectorAll('input[data-td]').forEach(c=>c.disabled=true)}
   f.onsubmit=ev=>ev.preventDefault();
 }
 
@@ -1131,7 +1158,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 33';
+const APPVER='17 Dec 2026 · cloud 35';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1581,14 +1608,14 @@ async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;
     await bkCfgSave({statsV:2});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
 function renderCal(){calSub();calBackfill();setTimeout(()=>{if(S.view==='bookings')drBar()},0);
   app.innerHTML=`<div class="bk" dir="rtl"><div class="bkh"><h1>الحجوزات</h1><span class="sp"></span>
-    ${isSec()?'':`<button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
+    ${isSec()?'':`<button class="btn ghost sm" id="bkImp" title="استيراد حجوزات من ملف Notion (CSV أو ZIP أو HTML)">📥 استيراد من Notion</button><button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
     <button class="btn pri" id="calToday">النهارده</button></div>
     <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="rtl" autocomplete="off"><div id="bkRes"></div></div>
     <div class="callg"><span><i class="dot g"></i>فيه مكان</span><span><i class="dot o"></i>قرب يتملى</span><span><i class="dot r"></i>كامل</span><span><i class="dot x"></i>مغلق</span><span>ج جديد · ع إعادة · م مستعجل</span></div>
     ${isSec()?'':'<button class="lnk" id="calPrev">↥ اعرض الشهر اللي قبله</button>'}
     <div id="calBody"></div></div>`;
   $('#calToday').onclick=()=>{B.date=today();go('bookDay')};
-  if($('#bkSet'))$('#bkSet').onclick=bkSettings;
+  if($('#bkSet'))$('#bkSet').onclick=bkSettings;if($('#bkImp'))$('#bkImp').onclick=bkImport;
   if($('#calPrev'))$('#calPrev').onclick=()=>{B.calFrom=ymAdd(calMonths()[0],-1);calSub();drawCal()};
   bkSearchWire();drawCal();
   const t=$('.cd.td');if(t&&!B.calScrolled){B.calScrolled=true;setTimeout(()=>t.scrollIntoView({block:'center'}),50)}}
@@ -1603,6 +1630,78 @@ function drawCal(){const el=$('#calBody');if(!el)return;const td=today(),mn=isSe
         ${st.n&&!why?`<span class="cm" dir="rtl">ج${st.j} ع${st.a} م${st.m}</span>`:''}</button>`}
     return `<section class="calm"><h2>${MONTHS[m-1]} ${y}</h2><div class="cg">${['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'].map(w=>`<div class="cw">${w}</div>`).join('')}${cells}</div></section>`}).join('');
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{B.date=b.dataset.d;go('bookDay')})}
+
+/* ===== import bookings from a Notion table export (CSV / ZIP / HTML) ===== */
+function csvParse(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c;continue}
+    if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows}
+function htmlTable(t){const d=new DOMParser().parseFromString(t,'text/html');const tb=[...d.querySelectorAll('table')].sort((a,b)=>b.rows.length-a.rows.length)[0];if(!tb)return null;
+  return [...tb.rows].map(r=>[...r.cells].map(c=>c.querySelector('.checkbox-on')?'Yes':c.querySelector('.checkbox-off')?'No':(c.innerText||c.textContent||'').replace(/\s+/g,' ').trim()))}
+async function impRead(file){let tables=[];
+  const add=(name,rows)=>{if(rows&&rows.length>1)tables.push({name,rows})};
+  if(/\.zip$/i.test(file.name)){const es=await NU.unzip(file);for(const e of es){if(/\.csv$/i.test(e.name))add(e.name,csvParse(await (await e.read()).text()));else if(/\.html?$/i.test(e.name)){const t=await (await e.read()).text();if(/<table/i.test(t))add(e.name,htmlTable(t))}}}
+  else if(/\.html?$/i.test(file.name))add(file.name,htmlTable(await file.text()));
+  else add(file.name,csvParse(await file.text()));
+  tables.sort((a,b)=>(/_all\.csv$/i.test(b.name)-/_all\.csv$/i.test(a.name))||b.rows.length-a.rows.length);return tables[0]||null}
+const IMPF=[['date','يوم الحجز',/تاريخ الحجز|يوم الحجز|ميعاد|موعد|الحجز|^التاريخ$|^date$|appointment|booking|^day$|^يوم$/i,1],['name','الاسم',/اسم|name|المريض|الطفل/i,1],['phone','التليفون',/تليفون|موبايل|هاتف|تلفون|phone|mobile|whats|رقم/i],
+  ['kind','نوع الكشف',/نوع|كشف|kind|type/i],['fee','المبلغ',/مبلغ|سعر|حساب|فلوس|fee|price|amount|cost/i],['city','العنوان',/عنوان|مدينه|مدينة|بلد|منطقه|address|city/i],
+  ['dob','تاريخ الميلاد',/ميلاد|birth|dob/i],['note','ملاحظة',/ملاحظ|note|comment/i],['arrived','حضرت',/حضر|arriv|came/i],['done','تم',/^تم|done|finish/i]];
+function impGuess(hd){const used=new Set(),m={};IMPF.forEach(([k,,re])=>{let i=hd.findIndex((x,j)=>!used.has(j)&&re.test(x.trim())&&!(k==='date'&&/ميلاد|birth/i.test(x))&&!(k==='name'&&/ملاحظ/.test(x)));if(i<0)i=-1;else used.add(i);m[k]=i});return m}
+const MONS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12};
+function impDate(v,mdy){v=String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).split('→')[0].replace(/\(.*?\)/g,'').trim();if(!v)return '';
+  const p2=n=>String(n).padStart(2,'0'),ok=(y,m,d)=>{if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return '';const iso=y+'-'+p2(m)+'-'+p2(d);return isNaN(new Date(iso+'T12:00'))?'':iso};
+  let r=v.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(r)return ok(+r[1],+r[2],+r[3]);
+  r=v.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);if(r){const a=+r[1],b=+r[2],y=+r[3];return mdy?ok(y,a,b):ok(y,b,a)}
+  r=v.match(/([A-Za-z\u0600-\u06FF]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);if(r){const m=MONS[r[1].toLowerCase().slice(0,3)]||MONS[r[1]];if(m)return ok(+r[3],m,+r[2])}
+  r=v.match(/(\d{1,2})\s+([A-Za-z\u0600-\u06FF]+)\.?,?\s+(\d{4})/);if(r){const m=MONS[r[2].toLowerCase().slice(0,3)]||MONS[r[2]];if(m)return ok(+r[3],m,+r[1])}
+  return ''}
+function impKind(v){const n=arN(v||'');if(!n)return {k:'كشف عادى قديم',exact:false};const f=KINDS.find(([k])=>arN(k)===n)||KINDS.find(([k])=>n.includes(arN(k)));if(f)return {k:f[0],exact:true};
+  const cx=/معقد/.test(n),u=/مستعجل|طوار/.test(n),a=/اعاد|متابع/.test(n),nw=/جديد/.test(n);
+  return {k:u?(cx?(nw?'كشف معقد جديد مستعجل':'كشف معقد قديم مستعجل'):'كشف عادى مستعجل'):a?(cx?'إعادة معقدة':'إعادة عادية'):cx?(nw?'كشف معقد جديد':'كشف معقد قديم'):(nw?'كشف عادى جديد':'كشف عادى قديم'),exact:false}}
+const impYes=v=>/^(yes|true|✓|✔|☑|1|نعم|تم|__yes__)$/i.test(String(v||'').trim());
+async function bkImport(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.csv,.zip,.html,.htm,text/csv';
+  const file=await new Promise(r=>{inp.onchange=()=>r(inp.files[0]||null);inp.click()});if(!file)return;
+  let tb;try{tb=await impRead(file)}catch(e){console.error(e);toast('الملف ده مش مفهوم — صدّره من Notion كـ CSV',true);return}
+  if(!tb){toast('مالقيتش جدول في الملف ده',true);return}
+  const hd=tb.rows[0].map(x=>String(x||'').trim()),rows=tb.rows.slice(1).filter(r=>r.some(x=>String(x||'').trim()));
+  const g=impGuess(hd);
+  const sel=k=>`<select id="im_${k}"><option value="-1">— مش موجود —</option>${hd.map((x,i)=>`<option value="${i}" ${g[k]===i?'selected':''}>${h(x||('عمود '+(i+1)))}</option>`).join('')}</select>`;
+  const pr=dialog('📥 استيراد حجوزات من Notion',`<div dir="rtl"><p class="muted" style="margin-top:0;font-size:14px">لقيت <b>${rows.length}</b> صف في <span dir="ltr">${h(tb.name.split('/').pop())}</span>. اختار كل خانة تيجي من أنهي عمود:</p>
+    <div class="imgrid">${IMPF.map(([k,l,,req])=>`<label for="im_${k}">${l}${req?' *':''}</label>${sel(k)}`).join('')}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من النهارده ولقدام بس</label>
+    <div id="imPv" class="impv"></div><div class="err" id="imErr"></div></div>`,[['إلغاء','',0],['استيراد','pri',1]]);
+  let mdy=false;const col=k=>+$('#im_'+k).value;
+  const build=()=>{const c={};IMPF.forEach(([k])=>c[k]=col(k));
+    if(c.date>=0){let d=false,m=false;rows.forEach(r=>{const x=String(r[c.date]||'').match(/(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);if(x){if(+x[1]>12)d=true;if(+x[2]>12)m=true}});mdy=m&&!d}
+    const fut=$('#im_fut').checked,td=today();let bad=0;
+    const out=rows.map(r=>{const v=k=>c[k]>=0?String(r[c[k]]??'').trim():'';const date=impDate(v('date'),mdy);if(!date||!v('name')){bad++;return null}if(fut&&date<td)return null;
+      const kd=impKind(v('kind'));const fee=v('fee').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d.]/g,'');
+      return {date,name:v('name'),phone:v('phone').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)),kind:kd.k,fee,city:v('city'),dob:impDate(v('dob'),mdy),note:[v('note'),kd.exact||!v('kind')?'':'نوع الكشف في Notion: '+v('kind')].filter(Boolean).join(' — '),arrived:impYes(v('arrived')),done:impYes(v('done'))}}).filter(Boolean);
+    return {out,bad}};
+  const pv=()=>{if(col('date')<0||col('name')<0){$('#imPv').innerHTML='';$('#imErr').textContent='لازم تختار عمود يوم الحجز وعمود الاسم.';return}
+    const {out,bad}=build();$('#imErr').textContent='';
+    $('#imPv').innerHTML=`<p style="margin:8px 0 4px"><b>${out.length}</b> حجز جاهز${bad?` · <span style="color:#d32f2f">${bad} صف من غير تاريخ أو اسم هيتساب</span>`:''}</p>
+      <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>التليفون</th><th>النوع</th><th>المبلغ</th></tr>${out.slice(0,5).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td dir="ltr">${h(a.phone)}</td><td>${h(a.kind)}</td><td>${h(a.fee)}</td></tr>`).join('')}</table>`};
+  document.querySelectorAll('[id^=im_]').forEach(x=>x.onchange=pv);pv();
+  const ok=$('#dlgA button:last-child');if(ok){const oc=ok.onclick;ok.onclick=ev=>{if(col('date')<0||col('name')<0||!build().out.length){ev.preventDefault();ev.stopImmediatePropagation();$('#imErr').textContent=col('date')<0||col('name')<0?'لازم تختار عمود يوم الحجز وعمود الاسم.':'مفيش حجوزات تتستورد.';return}return oc&&oc.call(ok,ev)}}
+  const {out}=build();const r=await pr;if(r!==1)return;
+  toast('جاري الاستيراد…');
+  /* existing bookings: skip duplicates, continue the day's order */
+  let ex=[];try{if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>ex.push(d.data()))}else if(S.db.dump)ex=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}catch(e){console.warn(e)}
+  const key=a=>a.date+'|'+arN(a.name).replace(/ /g,'')+'|'+String(a.phone||'').replace(/\D/g,'').slice(-9);
+  const have=new Set(ex.filter(a=>a&&!a.cancelled).map(key)),ord={};ex.forEach(a=>{if(a&&a.date&&!a.cancelled)ord[a.date]=Math.max(ord[a.date]||0,a.order||0)});
+  const pats=[...S.patients.values()];const link=a=>{const n=arN(a.name).replace(/ /g,''),ph=String(a.phone||'').replace(/\D/g,'').slice(-9);
+    const L=pats.filter(p=>arN(p.name).replace(/ /g,'')===n);const m=ph?L.find(p=>String(p.phone||'').replace(/\D/g,'').slice(-9)===ph):null;return (m||(L.length===1?L[0]:null))?.id||null};
+  let n=0,dup=0,fail=0;const days=new Set();const now=Date.now();
+  for(const a of out){if(have.has(key(a))){dup++;continue}have.add(key(a));ord[a.date]=(ord[a.date]||0)+1;
+    const obj={id:uid(),createdAt:now,cancelled:false,...a,patientId:link(a),order:ord[a.date],imported:'notion'};
+    if(await bkSave(obj)){n++;days.add(a.date)}else fail++;
+    if(n%25===0)toast(`جاري الاستيراد… ${n}/${out.length}`)}
+  for(const d of days)await bkStats(d);
+  if(S.view==='bookings')drawCal();
+  await dialog('خلص الاستيراد',`<p dir="rtl">اتضاف <b>${n}</b> حجز في <b>${days.size}</b> يوم.${dup?`<br>${dup} حجز كان موجود قبل كده واتساب.`:''}${fail?`<br><span style="color:#d32f2f">${fail} حجز متحفظش — جرّب تاني.</span>`:''}</p>`,[['تمام','pri',0]])}
 /* add / edit booking */
 function renderBookForm(){
   const a=B.edit?B.list.find(x=>x.id===B.edit):null;const pf=!a&&B.prefill;const e=a||{date:canEdit(B.date)?B.date:today(),kind:'',name:'',dob:'',phone:'',city:'',fee:'',note:'',...(pf||{})};
