@@ -162,6 +162,12 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .waimg{display:block;max-width:100%;margin-top:8px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .bks .nwf{color:#d32f2f;font-weight:800;background:light-dark(#ffebee,#3b1414);border:1px solid #ef9a9a;border-radius:999px;padding:0 8px;unicode-bidi:isolate}
 .bkhist{display:block;font-size:11.5px;line-height:1.55;color:var(--mute);opacity:.62;margin-top:2px}.bkhist:empty{display:none}.bkhist .hhl{font-weight:700}.bkhist b{font-weight:700}.bkhist .hi{white-space:nowrap}
+.ixw{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px 0}.ixw:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.ixw .rt{border:0!important;box-shadow:none!important;background:transparent!important}
+.ixw .ixr{margin:0 12px;padding-top:4px;border-top:1px dashed var(--line)}.ixw .ixr .rt{padding-inline:2px}
+.ixrh{font-size:14px;color:var(--mute);opacity:.5;cursor:text;user-select:none;padding:0 2px}
+.ixrh.on{opacity:1;color:var(--ink);font-weight:800;font-style:italic}
+.rt.ixre{min-height:28px!important}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
@@ -1012,6 +1018,10 @@ function renderPatientForm(){
 }
 
 /* ===== visit form ===== */
+/* Investigations: results typed under the faint «Results» line get a dated heading */
+const resHead=d=>"''**Results — "+d+"**''";
+const resLast=t=>{const m=[...String(t||'').matchAll(/Results\s*[—–-]\s*(\d{2}\/\d{2}\/\d{4})/g)];return m.length?m[m.length-1][1]:''};
+const ixVal=()=>{const main=rtVal($('#v_ix')).replace(/\s+$/,''),r=$('#v_ixr')?rtVal($('#v_ixr')).trim():'';return r?(main?main+'\n':'')+resHead(isoDmy(today()))+'\n'+r:main};
 function renderVisitForm(){
   const p=S.patients.get(S.pid);if(!p)return go('list');
   const v=S.vid?S.visits.find(x=>x.id===S.vid):null,first=!v&&!S.visits.length,e=v||{date:today(),type:'Routine Checkup',weight:first?(p.weight||''):'',height:first?(p.height||''):''};
@@ -1023,7 +1033,7 @@ function renderVisitForm(){
   <div class="sect">Measurements</div>
   <div class="fg"><div><label for="v_wt">Weight (kg)</label><input id="v_wt" type="number" step="0.01" min="0.3" max="200" inputmode="decimal" value="${h(e.weight)}"></div><div><label for="v_ht">Length / height (cm)</label><input id="v_ht" type="number" step="0.1" min="30" max="220" inputmode="decimal" value="${h(e.height)}"></div><div><label for="v_hc">Head circumference (cm)</label><input id="v_hc" type="number" step="0.1" min="25" max="65" inputmode="decimal" value="${h(e.hc)}"></div><div><label for="v_temp">Temperature (°C)</label><input id="v_temp" type="number" step="0.1" min="30" max="44" inputmode="decimal" value="${h(e.temp)}"></div><div class="note full" id="vPct"></div></div>
   <div class="sect">Clinical notes</div>
-  <div class="fg">${FIELDS.map(([k,l])=>`<div class="full"><label for="v_${k}">${l}${k==='dx'?' <button type="button" class="pinb" id="pinBtn">📌 Pin diagnosis</button>':''}${k==='tx'?' <button type="button" class="rxb" id="rxOpen">💊 Write prescription</button> <button type="button" class="rxb rxv" id="rxView" hidden>📄 View prescription</button>':''}</label>${k==='next'?tdEditor('v_next',e.next):k==='dx'?`<div class="dxw"><div id="dxPins">${dxPinsHTML(p)}</div>${rtEd('v_dx',dxOwn(p,e.dx),'dxe','Type each diagnosis on its own line',`style="counter-reset:dxn ${pinsOf(p).length}"`)}</div>`:rtEd('v_'+k,e[k],k==='history'?'tall':'')}</div>`).join('')}</div>
+  <div class="fg">${FIELDS.map(([k,l])=>`<div class="full"><label for="v_${k}">${l}${k==='dx'?' <button type="button" class="pinb" id="pinBtn">📌 Pin diagnosis</button>':''}${k==='tx'?' <button type="button" class="rxb" id="rxOpen">💊 Write prescription</button> <button type="button" class="rxb rxv" id="rxView" hidden>📄 View prescription</button>':''}</label>${k==='next'?tdEditor('v_next',e.next):k==='ix'?`<div class="ixw">${rtEd('v_ix',e.ix,'')}<div class="ixr" id="ixR" ${resLast(e.ix)===isoDmy(today())?'hidden':''}><div class="ixrh" id="ixRh">Results</div>${rtEd('v_ixr','','ixre','')}</div></div>`:k==='dx'?`<div class="dxw"><div id="dxPins">${dxPinsHTML(p)}</div>${rtEd('v_dx',dxOwn(p,e.dx),'dxe','Type each diagnosis on its own line',`style="counter-reset:dxn ${pinsOf(p).length}"`)}</div>`:rtEd('v_'+k,e[k],k==='history'?'tall':'')}</div>`).join('')}</div>
   <div class="actions"><button class="btn pri" type="button" id="done">✓ Done</button><span class="svst" id="svst">${v?'Changes save automatically':'Saves automatically as you type'}</span><span class="dirty" id="dirtyMark" hidden></span></div></form>`;
   const f=$('#vf');
   const pct=()=>{const d=$('#v_date').value;$('#vAge').textContent='Age at visit: '+ageTxt(p.dob,d);
@@ -1031,7 +1041,7 @@ function renderVisitForm(){
     else if(num($('#v_wt').value)||num($('#v_ht').value))out.push('Percentile needs sex and date of birth in the profile.');
     $('#vPct').textContent=out.join(' · ')};
   tdWire($('#v_next'));dmyWire('v_date');
-  const fv=k=>k==='next'?tdVal($('#v_next')):rtVal($('#v_'+k));
+  const fv=k=>k==='next'?tdVal($('#v_next')):k==='ix'?ixVal():rtVal($('#v_'+k));
   const st=(t,bad)=>{const e=$('#svst');if(e){e.textContent=t;e.classList.toggle('bad',!!bad)}};
   let aT=null,pT=null;
   const schedule=()=>{setDirty(true);st('Saving…');clearTimeout(aT);aT=setTimeout(()=>F.save('auto'),900)};
@@ -1104,6 +1114,11 @@ function renderVisitForm(){
     $('#dxPins').innerHTML=dxPinsHTML(cp);const dx=$('#v_dx');const own=dxOwn(cp,rtVal(dx));if(own!==rtVal(dx).trim()){dx.innerHTML=rtEditHTML(own);dx.classList.toggle('rte',!own.trim());dx.dispatchEvent(new Event('input',{bubbles:true}))}dx.style.counterReset='dxn '+pinsOf(cp).length;
     const ol=$('#ovl');if(ol)ol.querySelectorAll('.v').forEach(c=>{const x=S.visits.find(y=>y.id===c.dataset.id);if(x)c.outerHTML=visitCard(x,cp,true)});ovlWire()};
   pinWire($('#pvPins'),p.id,pinRef);
+  {const R=$('#v_ixr'),Hd=$('#ixRh');if(R){
+    const mark=()=>{const on=!!rtVal(R).trim();Hd.classList.toggle('on',on);Hd.textContent=on?'Results — '+isoDmy(today()):'Results'};
+    R.addEventListener('input',mark);Hd.onclick=()=>R.focus();
+    R.addEventListener('blur',()=>{const r=rtVal(R).trim();if(!r)return;const M=$('#v_ix'),nv=ixVal();M.innerHTML=rtEditHTML(nv);M.classList.toggle('rte',!nv.trim());R.innerHTML='';R.classList.add('rte');mark();$('#ixR').hidden=true;M.dispatchEvent(new Event('input',{bubbles:true}))});
+    $('#v_ix').addEventListener('input',()=>{const t=rtVal($('#v_ix'));$('#ixR').hidden=resLast(t)===isoDmy(today())&&!rtVal(R).trim()})}}
   $('#pinBtn').onclick=async()=>{if(await pinDialog(p.id,fv('dx')))pinRef()};
   /* previous visits, opened, under the form for reference */
   {const others=[...S.visits].filter(x=>!v||x.id!==v.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
@@ -1170,7 +1185,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 50';
+const APPVER='17 Dec 2026 · cloud 51';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
