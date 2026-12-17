@@ -160,6 +160,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .fmt{min-width:34px;min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px;cursor:pointer}
 .wacol{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.wacol label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500;font-size:14px}.wacol input[type=color]{width:42px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;min-height:0}
 .waimg{display:block;max-width:100%;margin-top:8px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bks .nwf{color:#d32f2f;font-weight:800;background:light-dark(#ffebee,#3b1414);border:1px solid #ef9a9a;border-radius:999px;padding:0 8px;unicode-bidi:isolate}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
@@ -1168,7 +1169,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 46';
+const APPVER='17 Dec 2026 · cloud 47';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1562,7 +1563,7 @@ function drawBookings(){
       ${ed&&L.length>1?`<span class="bkg" data-grip title="اسحب لفوق أو لتحت عشان ترتب"><span class="grip" aria-hidden="true">⠿</span><span class="bkn">${i+1}</span></span>`:`<span class="bkn">${i+1}</span>`}
       <div class="bkm"><button class="bkname" data-open="${h(a.id)}" dir="auto">${h(a.name||'—')}</button>
         <span class="bkkw"><span class="bkk">${h(a.kind||'')}</span><span class="bkf">${a.fee===''||a.fee==null?'':money(a.fee)}</span></span>
-        <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?'<span class="ok">✓ له ملف</span>':(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
+        <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?((a.newFile||(p.source==='booking'&&p.createdOn===a.date))?'<span class="nwf">✚ تم عمل ملف جديد</span>':'<span class="ok">✓ له ملف</span>'):(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
         ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}</div>
       <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
@@ -1978,9 +1979,9 @@ async function bkPatient(a,quiet){
     else if(cand.length&&!quiet){const ch=await dialog('ده مريض مسجل قبل كده؟',`<div dir="rtl"><p><b>${h(a.name)}</b> <span class="muted" dir="ltr">${h(a.phone||'')}</span></p><div class="cands">${cand.slice(0,6).map(x=>`<label><input type="radio" name="cnd" value="${h(x.id)}"> <span dir="auto">${h(x.name)}</span> <span class="muted" dir="ltr">${x.dob?h(ageTxt(x.dob))+' · ':''}${h(x.phone||'')}</span></label>`).join('')}<label><input type="radio" name="cnd" value="__new" checked> ➕ لأ — مريض جديد</label></div></div>`,[['رجوع','',0],['فتح','pri',1]]);
       if(ch!==1)return null;const v=(document.querySelector('[name=cnd]:checked')||{}).value;if(v&&v!=='__new')p=S.patients.get(v)}
     else if(cand.length&&quiet)return null;
-    if(!p){const now=Date.now();p={id:uid(),name:a.name,dob:a.dob||'',sex:'',phone:a.phone||'',address:a.city||'',genDx:'',impression:'',weight:'',height:'',measuredOn:'',createdAt:now,createdOn:a.date,updatedAt:now,source:'booking'};
-      if(!(await save('patients/'+p.id,p)))return null;S.patients.set(p.id,p)}
-    await bkSave({...a,patientId:p.id})}
+    let made=false;if(!p){const now=Date.now();p={id:uid(),name:a.name,dob:a.dob||'',sex:'',phone:a.phone||'',address:a.city||'',genDx:'',impression:'',weight:'',height:'',measuredOn:'',createdAt:now,createdOn:a.date,updatedAt:now,source:'booking'};
+      if(!(await save('patients/'+p.id,p)))return null;S.patients.set(p.id,p);made=true}
+    await bkSave({...a,patientId:p.id,...(made?{newFile:true}:{})})}
   return p;
 }
 async function openFromBooking(a){
