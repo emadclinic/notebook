@@ -184,7 +184,11 @@ body.secMode{--band:#e91e8c}body.secMode header{background:#e91e8c}body.secMode 
 .bkpc{font-size:10.5px;font-weight:700;color:#6a1b9a;background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.25));border-radius:999px;padding:0 7px}
 .prz label .prow{display:grid;grid-template-columns:1fr 1fr;gap:6px}.prz label .prow small{display:block;font-size:11px;color:var(--mute);margin-bottom:1px}
 .dacc{margin:14px 0;padding:12px 14px;border:2px solid light-dark(#cfd8dc,#37474f);border-radius:14px;background:light-dark(#fafcff,#1b2230)}
-.dacc h3{margin:0 0 8px;font-size:18px}.dexp{margin-bottom:10px}.dexr{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin:5px 0}.dexr input{min-height:36px}
+.dacc h3{margin:0 0 8px;font-size:18px}.dexp{margin-bottom:10px}.dexp>b{color:#c62828;font-size:16px}
+.dexr{display:grid;grid-template-columns:minmax(0,260px) 100px auto;gap:6px;margin:5px 0;justify-content:start}
+.dexr input{min-height:34px;padding:4px 10px;background:light-dark(#ffebee,#3b1717);border:1px solid #ef9a9a;color:light-dark(#b71c1c,#ffcdd2)}
+.dexr input::placeholder{color:light-dark(#e57373,#a06060)}.dexr input:focus{border-color:#e53935;box-shadow:0 0 0 3px rgba(229,57,53,.15)}
+.dexr .ib{min-height:34px;width:34px;padding:0}
 .dact{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.dact td{padding:4px;border-bottom:1px solid var(--line)}.dact tr.dx td{color:#c62828}
 .dsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;margin:8px 0;padding:10px;border-radius:10px;background:light-dark(#fff8e1,#3a3220)}.dsum i{font-style:normal;font-weight:900;font-size:18px}.dsum .net{color:#2e7d32;font-weight:800}.dsum .net b{font-size:18px}
 .dcl{color:#2e7d32;font-weight:800;margin:6px 0}.dwarn{color:#c62828;font-weight:700;font-size:13px;margin:4px 0}
@@ -1208,7 +1212,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 64';
+const APPVER='17 Dec 2026 · cloud 65';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
