@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4fb3e8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="د/ عماد فتحي">
 <title>Patient Notebook</title>
 <link rel="icon" type="image/webp" href="data:image/webp;base64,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">
 <meta name="claude:search" content="A patient records app for a pediatric clinic. Staff register children, record visits with complaint, examination, diagnosis and treatment, and review each child's full visit history. Weight and height are plotted on WHO (0–2 years) and CDC (2–20 years) growth charts with percentiles and z-scores. Works like a simple electronic medical record or clinic notebook.">
@@ -168,12 +174,28 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .ixrh{font-size:14px;color:var(--mute);opacity:.5;cursor:text;user-select:none;padding:0 2px}
 .ixrh.on{opacity:1;color:var(--ink);font-weight:800;font-style:italic}
 .rt.ixre{min-height:28px!important}
+.roleTag{background:#ff7a1a;color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:4px 12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);direction:rtl;white-space:nowrap;align-self:stretch;text-align:center}
+.htab tr.vrow td{color:var(--mute)}.htab tr.vrow .bkk{background:light-dark(#eef2f6,#2a2f36);color:var(--mute)}
+@media(max-width:700px){.roleTag{font-size:13px;padding:2px 8px;align-self:auto}}
+body.secMode{--band:#e91e8c}body.secMode header{background:#e91e8c}body.secMode .clin b{color:#fff3e0;text-shadow:0 1px 3px rgba(80,0,40,.5)}
+#bkQ{background:light-dark(#fff3e6,#3a2a18);border:2px solid #ffb06b;border-radius:12px;box-shadow:0 3px 10px rgba(255,122,26,.18);font-size:16px}
+#bkQ:focus{border-color:#ff7a1a;box-shadow:0 0 0 4px rgba(255,122,26,.22)}
+.cd .cc.c0{background:#dcf1dd;color:#2e7d32;border:1px solid #b9e0bb}
+.bkpc{font-size:10.5px;font-weight:700;color:#6a1b9a;background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.25));border-radius:999px;padding:0 7px}
+.prz label .prow{display:grid;grid-template-columns:1fr 1fr;gap:6px}.prz label .prow small{display:block;font-size:11px;color:var(--mute);margin-bottom:1px}
+.dacc{margin:14px 0;padding:12px 14px;border:2px solid light-dark(#cfd8dc,#37474f);border-radius:14px;background:light-dark(#fafcff,#1b2230)}
+.dacc h3{margin:0 0 8px;font-size:18px}.dexp{margin-bottom:10px}.dexr{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin:5px 0}.dexr input{min-height:36px}
+.dact{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.dact td{padding:4px;border-bottom:1px solid var(--line)}.dact tr.dx td{color:#c62828}
+.dsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;margin:8px 0;padding:10px;border-radius:10px;background:light-dark(#fff8e1,#3a3220)}.dsum i{font-style:normal;font-weight:900;font-size:18px}.dsum .net{color:#2e7d32;font-weight:800}.dsum .net b{font-size:18px}
+.dcl{color:#2e7d32;font-weight:800;margin:6px 0}.dwarn{color:#c62828;font-weight:700;font-size:13px;margin:4px 0}
+.nopc{color:#c62828;font-size:12px}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
 .wapv{white-space:pre-wrap;background:light-dark(#dcf8c6,#1f3b2a);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:6px;direction:rtl}
 
-.bkgT{font-size:.85em;font-weight:700;background:#ff7a1a;color:#fff;border-radius:999px;padding:1px 8px}.bkgT:empty{display:none}
+.hb.bkgb{background:#fff;color:#6a1b9a;font-weight:800;border-color:#fff}.hb.bkgb:hover{background:#f3e5f5}
+.bkgT{display:inline-flex;gap:6px;font-size:.85em;font-weight:700;background:#ff7a1a;color:#fff;border-radius:999px;padding:1px 9px}.bkgT:empty{display:none}.bkgT b{margin-inline-start:1px}
 .bkr .ib.wa{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.18)}
 .bkr .ib.wa svg{width:30px;height:30px}
 
@@ -192,11 +214,11 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .drk{all:unset;cursor:pointer;background:var(--card);border:1px solid #ffcc80;border-radius:999px;padding:4px 12px}.drk:hover{border-color:#fb8c00}
 
 .bk [hidden]{display:none!important}
-.callg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 2px 8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+.callg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:light-dark(#37474f,#cfd8dc);margin:0 0 10px;background:light-dark(#eef4fb,#1d2633);border:1px solid light-dark(#d4e2f2,#2c3a4d);border-radius:12px;padding:8px 12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
 .dot.g{background:#43a047}.dot.o{background:#fb8c00}.dot.r{background:#e53935}.dot.x{background:#9e9e9e}
 .calm{margin:10px 0 18px}.calm h2{margin:0 0 8px;font-size:20px}
 .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cw{font-size:11px;color:var(--mute);text-align:center;padding:2px 0}
+.cw{font-size:12px;color:var(--ink);font-weight:800;text-align:center;padding:2px 0}
 .cd{all:unset;box-sizing:border-box;min-height:74px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;cursor:pointer;position:relative}
 .cd.e{border:0;background:transparent;cursor:default}.cd.e .dn{opacity:.35}
 .cd .dn{font-size:12px;font-weight:700;align-self:flex-start;margin-inline-start:4px}
@@ -269,7 +291,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:700px){.bki{grid-template-columns:auto minmax(0,1fr)}.bkr{grid-column:1/-1;justify-content:space-between}.bkh h1{font-size:26px}}
 </style>
 <header><div class="bar">
-<div class="hdl"><button class="brand" id="home" aria-label="Patient list"><img class="blogo" src="data:image/webp;base64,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" width="56" height="56" alt=""><span class="clin" dir="rtl"><small>عيادة</small><b>د/ عماد فتحي</b><small>استشاري طب الأطفال وحديثي الولادة</small></span></button></div>
+<div class="hdl"><button class="brand" id="home" aria-label="Patient list"><img class="blogo" src="data:image/webp;base64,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" width="56" height="56" alt=""><span class="clin" dir="rtl"><small>عيادة</small><b>د/ عماد فتحي</b><small>استشاري طب الأطفال وحديثي الولادة</small></span></button><div class="roleTag" id="roleTag" hidden></div></div>
 <div class="hbs">
 <button class="hb" id="hdrT" aria-expanded="false" aria-label="Show menu">☰ <span id="hdrA">▾</span></button>
 <button class="hb" id="newPat">+ New patient</button>
@@ -277,7 +299,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 <button class="hb" id="bkBtn" hidden>Backup settings</button>
 <button class="hb" id="rsBtn" hidden title="Restore a backup file or update from Notion">⤓ Restore</button>
 <button class="hb" id="setBtn" aria-label="Security settings">Security</button>
-<button class="hb" id="bkgBtn" hidden>📅 الحجز <span class="bkgT" id="bkgT" dir="rtl"></span> <span class="bdg" id="bkgN" hidden></span></button>
+<button class="hb bkgb" id="bkgBtn" hidden>📅 Booking System <span class="bkgT" id="bkgT" dir="ltr"></span> <span class="bdg" id="bkgN" hidden></span></button>
 <button class="hb" id="quickRx" title="Quick prescription (no patient file)" aria-label="Quick prescription" style="padding:6px 10px;font-size:18px;min-width:0">💊</button>
 <button class="hb" id="lockBtn" hidden>Lock</button>
 <button class="hb" id="outBtn" hidden>Sign out</button>
@@ -481,8 +503,9 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:null};
 
 const TYPES=[['New Visit','#d4a017'],['Routine Checkup','#2f9e6a'],['Urgent Visit','#e0452f'],['Follow-up','#2c8fd6'],['WhatsApp Consultation','#8a5cd1']];
-const TLAB={'New Visit':'كشف جديد','Routine Checkup':'كشف قديم','Urgent Visit':'كشف مستعجل','Follow-up':'إعادة','WhatsApp Consultation':'استشارة واتس'};
+const TLAB={'Not specified':'زيارة','New Visit':'كشف جديد','Routine Checkup':'كشف قديم','Urgent Visit':'كشف مستعجل','Follow-up':'إعادة','WhatsApp Consultation':'استشارة واتس'};
 const tlab=t=>TLAB[t]||t;
+const vhOf=V=>V.filter(v=>v&&v.date).map(v=>v.date+'|'+(v.type||'')).sort().reverse();
 const tcol=t=>(TYPES.find(x=>x[0]===t)||[0,'#8a99ad'])[1];
 const FIELDS=[['next','Next Visit'],['cc','Chief Complaint (C/O)'],['history','Medical History'],['exam','Examination'],['dx','Diagnosis'],['tx','Treatment'],['labs','Labs / Imaging History'],['ix','Investigations Ordered'],['notes','Notes']];
 
@@ -550,7 +573,7 @@ function subVisits(pid){
   if(!S.db||!pid)return;
   S.visUnsub=S.db.collection('visits').where('patientId','==',pid).onSnapshot(snap=>{
     S.visits=snap.docs.map(d=>({...d.data(),id:d.id}));S.visLoaded=true;
-    if(!snap.fromCache){const cp=S.patients.get(pid);const w=S.visits.filter(isWA).length,t=S.visits.length-w;if(cp&&(cp.visitCount!==t||cp.waCount!==w)){const np={...cp,visitCount:t,waCount:w};S.patients.set(pid,np);save('patients/'+pid,np)}}
+    if(!snap.fromCache){const cp=S.patients.get(pid);const w=S.visits.filter(isWA).length,t=S.visits.length-w,vh=vhOf(S.visits);if(cp&&(cp.visitCount!==t||cp.waCount!==w||(cp.vh||[]).join()!==vh.join())){const np={...cp,visitCount:t,waCount:w,vh};S.patients.set(pid,np);save('patients/'+pid,np)}}
     if(S.view==='patient')renderPatient();
   },err=>{toast('Could not load visits',true);console.error(err)});
 }
@@ -1185,7 +1208,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 51';
+const APPVER='17 Dec 2026 · cloud 63';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1478,9 +1501,9 @@ async function bkHistFill(el){for(const sp of el.querySelectorAll('[data-hist]')
       .sort((x,y)=>y.date.localeCompare(x.date));
     if(!sp.isConnected)continue;
     sp.innerHTML=L.length?`<span class="hhl">زيارات سابقة (${L.length}):</span> `+L.slice(0,6).map(x=>`<span class="hi"><span dir="ltr">${h(isoDmy(x.date))}</span> ${h(x.kind||'')}${x.fee!==''&&x.fee!=null?' <b>'+h(money(x.fee))+'</b>':''}</span>`).join('<span class="hs"> · </span>')+(L.length>6?`<span class="hs"> · </span><span class="hi">+${L.length-6}</span>`:''):''}}
-async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
+async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,nf:0,updatedAt:Date.now()};L.forEach(a=>{st[kCat(a.kind)]++;if(!a.patientId)st.nf++});
   B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
-async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc,waMode}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',waMode:waMode||'img',updatedAt:Date.now()})}
+async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,pct,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc,waMode}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,pct:pct||{},cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',waMode:waMode||'img',updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
 const dayName=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){return ''}};
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
@@ -1540,18 +1563,23 @@ const waLink=a=>`https://wa.me/${waNum(a.phone)}?text=${encodeURIComponent(waTex
 const qOnce=async(c,f,v)=>{if(S.db&&S.db.cloud&&FB.F&&FB.fs){try{const sn=await FB.F.getDocs(FB.F.query(FB.F.collection(FB.fs,c),FB.F.where(f,'==',v)));return sn.docs.map(d=>({...fbDec(d.data()),id:d.id}))}catch(e){console.warn('qOnce',e)}}return qLive(c,f,v)};
 const qLive=(c,f,v)=>new Promise(res=>{let u=null,done=false;try{u=S.db.collection(c).where(f,'==',v).onSnapshot(sn=>{if(done)return;done=true;res(sn.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u&&u()}catch(e){}},0)},()=>{if(!done){done=true;res([])}})}catch(e){res([])}});
 const phoneKey=t=>{const d=arN(t).replace(/\D/g,'');return d.length>=10?d.slice(-10):d};
-async function bkCfg(){if(B.cfgSub)return;try{B.cfgSub=S.db.collection('bookingConfig').onSnapshot(sn=>{const d=sn.docs.find(x=>x.id==='main');if(d){const v=d.data();B.cfg={...B.cfg,...v,prices:{...KDEF,...(v.prices||{})},cap:v.cap??7,weekOff:v.weekOff||[],closed:v.closed||{},capDay:v.capDay||{}}}
+async function bkCfg(){if(B.cfgSub)return;try{B.cfgSub=S.db.collection('bookingConfig').onSnapshot(sn=>{const d=sn.docs.find(x=>x.id==='main');if(d){const v=d.data();B.cfg={...B.cfg,...v,prices:{...KDEF,...(v.prices||{})},pct:v.pct||{},cap:v.cap??7,weekOff:v.weekOff||[],closed:v.closed||{},capDay:v.capDay||{}}}
   if(S.view==='bookings')drawCal();if(S.view==='bookDay')drawBookings()},e=>console.warn(e))}catch(e){}}
 function bkSub(){
   if(B.unsub)try{B.unsub()}catch(e){}if(B.lunsub)try{B.lunsub()}catch(e){}
   B.list=[];B.loaded=false;const d=B.date;
   B.unsub=S.db.collection('appointments').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.list=sn.docs.map(x=>({...x.data(),id:x.id}));B.loaded=true;if(S.view==='bookDay')drawBookings()},e=>{console.error(e);if(isSec()&&/permission/i.test(e.code||e.message||'')){secGone();return}toast('مقدرتش أحمّل الحجوزات',true)});
+  if(B.dcun)try{B.dcun()}catch(e){}B.dc=null;
+  B.dcun=S.db.collection('dayClose').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;const x=sn.docs[0];B.dc=x?{...x.data()}:null;
+    const f=document.activeElement;if(f&&f.closest&&f.closest('#dAcc'))return;if(S.view==='bookDay')drawAcc()},e=>console.warn('dayClose',e));
   if(!isSec())B.lunsub=S.db.collection('bookingLog').where('date','==',d).onSnapshot(sn=>{if(B.date!==d)return;B.log=sn.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.at-a.at);bkBadge();if(S.view==='bookDay')drawBookings();if(S.view==='bookLog')renderBookLog()},e=>console.warn(e));
 }
 function bkBadge(){const n=B.log.filter(l=>l.by==='sec'&&l.at>B.seen).length;const b=$('#bkgN');if(b){b.textContent=n||'';b.hidden=!n}}
 async function bkLogAdd(action,a,details){if(!S.db)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   try{await S.db.doc('bookingLog/'+id).set({at:Date.now(),date:a.date,by:isSec()?'sec':'dr',email:S.email||'',action,apptId:a.id,name:a.name||'',details:details||''})}catch(e){console.warn('log',e)}}
-async function bkSave(a){try{await S.db.doc('appointments/'+a.id).set({...a,dayMs:dayMs(a.date),phoneKey:phoneKey(a.phone||''),updatedAt:Date.now()});return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'مش مسموح في اليوم ده':'متحفظش — اتأكد من النت',true);return false}}
+const pctOf=k=>{const v=(B.cfg.pct||{})[k];return v==null||v===''?0:+v||0};
+async function bkSave(a){a={...a};if(a.arrived&&!a.cancelled){if(a.pct==null||a.pctKind!==a.kind){a.pct=pctOf(a.kind);a.pctKind=a.kind}}else{delete a.pct;delete a.pctKind}
+  try{await S.db.doc('appointments/'+a.id).set({...a,dayMs:dayMs(a.date),phoneKey:phoneKey(a.phone||''),updatedAt:Date.now()});return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'مش مسموح في اليوم ده':'متحفظش — اتأكد من النت',true);return false}}
 const active=()=>B.list.filter(a=>!a.cancelled).sort((a,b)=>(a.order||0)-(b.order||0));
 function renderBookDay(){
   if(!canSee(B.date))B.date=today();
@@ -1561,7 +1589,7 @@ function renderBookDay(){
    <div class="bkh"><button class="btn sec sm" id="bkCal">📅 الكالندر</button>
     <div class="bkd"><button class="btn sec sm" id="bkPrev" aria-label="اليوم اللي قبله" ${prevOk?'':'disabled'}><span dir="ltr">→</span></button>
      <button class="btn sec sm bkdate" id="bkPick"><b>${h(isoDmy(B.date))}</b> <span dir="rtl">${h(dayName(B.date))}</span></button><input type="date" id="bkDateP" class="dobp" tabindex="-1" aria-hidden="true" ${isSec()?`min="${secMin()}"`:''}>
-     <button class="btn sec sm" id="bkNext" aria-label="اليوم اللي بعده"><span dir="ltr">←</span></button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">النهارده</button>':''}</div>
+     <button class="btn sec sm" id="bkNext" aria-label="اليوم اللي بعده"><span dir="ltr">←</span></button>${B.date!==today()?'<button class="btn ghost sm" id="bkToday">اليوم</button>':''}</div>
     <span class="sp"></span>
     ${isSec()?'':`<button class="btn sec sm" id="bkLogB">🕘 التعديلات <span class="bdg" id="bkLogN"></span></button>`}
     <button class="btn pri" id="bkAdd" hidden>+ حجز جديد</button></div>
@@ -1582,7 +1610,7 @@ function drawBookings(){
   if(B.openDraft&&B.loaded){const id=B.openDraft;B.openDraft=null;if(B.list.find(x=>x.id===id)){B.edit=id;B.prefill=null;go('bookForm');return}else{drDel('bf:'+id);toast('الحجز ده مبقاش موجود — المسودة اتمسحت',true)}}
   const el=$('#bkBody');if(!el)return;
   if(!B.loaded){el.innerHTML='<p class="muted">جاري تحميل الحجوزات…</p>';return}
-  const L=active(),X=B.list.filter(a=>a.cancelled),ed=canEdit(B.date),why=closedWhy(B.date),cap=capOf(B.date),free=Math.max(0,cap-L.length);
+  const L=active(),X=B.list.filter(a=>a.cancelled),ed=canEdit(B.date)&&!(isSec()&&B.dc&&B.dc.closed),why=closedWhy(B.date),cap=capOf(B.date),free=Math.max(0,cap-L.length);
   const canAdd=ed&&(!isSec()||(!why&&free>0));const ab=$('#bkAdd');if(ab)ab.hidden=!canAdd;
   const sum=L.reduce((s,a)=>s+(+a.fee||0),0),got=L.filter(a=>a.arrived).reduce((s,a)=>s+(+a.fee||0),0);
   const unl=isSec()?[]:L.filter(a=>!a.patientId);
@@ -1591,12 +1619,12 @@ function drawBookings(){
      return `<li class="bki${a.done?' dn':''}${a.arrived?' ar':''}" style="--kb:${bg};--kf:${fg}" data-id="${h(a.id)}">
       ${ed&&L.length>1?`<span class="bkg" data-grip title="اسحب لفوق أو لتحت عشان ترتب"><span class="grip" aria-hidden="true">⠿</span><span class="bkn">${i+1}</span></span>`:`<span class="bkn">${i+1}</span>`}
       <div class="bkm"><button class="bkname" data-open="${h(a.id)}" dir="auto">${h(a.name||'—')}</button>
-        <span class="bkkw"><span class="bkk">${h(a.kind||'')}</span><span class="bkf">${a.fee===''||a.fee==null?'':money(a.fee)}</span></span>
+        <span class="bkkw"><span class="bkk">${h(a.kind||'')}</span><span class="bkf">${a.fee===''||a.fee==null?'':money(a.fee)}</span>${a.arrived&&!a.cancelled&&accPcOk(a)?`<span class="bkpc">النسبة ${money(a.pct??pctOf(a.kind))}</span>`:''}</span>
         <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?((a.newFile||(p.source==='booking'&&p.createdOn===a.date))?'<span class="nwf">✚ تم عمل ملف جديد</span>':'<span class="ok">✓ له ملف</span>'):(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
         ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}<span class="bkhist" data-hist="${h(a.id)}"></span></div>
       <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
-        <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
+        <label class="ck${ed&&!isSec()?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed&&!isSec()?'':'disabled'}>تم</label>
         ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="رسالة تذكير نص على واتساب المريض" aria-label="رسالة تذكير واتساب">${WA_SVG}</a><button type="button" class="ib wai" data-wai="${h(a.id)}" title="تذكير واتساب كصورة فيها لوجو العيادة" aria-label="تذكير صورة">🖼</button>`:''}
         ${ed?`<span class="bka"><button class="ib" data-mv="-1" title="لفوق" ${i?'':'disabled'}>↑</button><button class="ib" data-mv="1" title="لتحت" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-ed title="تعديل">✎</button><button class="ib x" data-cx title="إلغاء الحجز">✕</button></span>`:''}</div></li>`}).join('')}</ol>`
      :''}
@@ -1605,9 +1633,10 @@ function drawBookings(){
    <div class="capl">الخانات: <b>${L.length}</b> من <b>${cap}</b>${free?` · فاضي <b>${free}</b>`:' · <b class="full">اليوم كامل</b>'}
      ${isSec()?(!free&&ed&&!why?'<span class="muted"> — كلّم الدكتور لو محتاج خانة زيادة</span>':''):`<span class="capb"><button class="ib" id="capMinus" title="شيل خانة">−</button><button class="ib" id="capPlus" title="زود خانة">+</button></span>`}</div>
    <div class="bkt"><span>محجوز <b>${L.length}</b></span><span>حضر <b>${L.filter(a=>a.arrived).length}</b></span><span>تم <b>${L.filter(a=>a.done).length}</b></span><span>الإجمالي <b>${money(sum)}</b></span><span>اللي حضروا <b>${money(got)}</b></span></div>
+   <section class="dacc" id="dAcc" dir="rtl"></section>
    ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
    ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
-  bkDragWire(el);bkHistFill(el);
+  bkDragWire(el);bkHistFill(el);drawAcc();
   el.querySelectorAll('[data-wai]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=B.list.find(x=>x.id===b.dataset.wai);if(a)waSendImage(a)});
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
@@ -1665,35 +1694,80 @@ function bkSearchWire(){const q=$('#bkQ'),R=$('#bkRes');if(!q)return;let t=null;
 async function bkHistory(p,a0){const R=$('#bkRes');if(!R)return;R.innerHTML='<p class="muted">جاري التحميل…</p>';
   let L=[];if(p)L=await qOnce('appointments','patientId',p.id);const pk=phoneKey((p&&p.phone)||(a0&&a0.phone)||'');
   if(pk.length>=10){const L2=await qOnce('appointments','phoneKey',pk);L2.forEach(x=>{if(!L.some(y=>y.id===x.id)&&(!x.patientId||(p&&x.patientId===p.id))&&(!p||arN(x.name).replace(/ /g,'')===arN(p.name).replace(/ /g,'')||!x.patientId))L.push(x)})}
-  L.sort((x,y)=>y.date.localeCompare(x.date));const last=L.find(x=>!x.cancelled)||L[0];
+  /* visits from the patient file (the doctor reads them, the secretary gets the dates and types from the directory) */
+  if(p){let V=[];try{if(isSec()){const d=B.dir.get(p.id);V=(d&&d.vh||[]).map(x=>{const [date,type]=String(x).split('|');return {date,type}})}else V=await qOnce('visits','patientId',p.id)}catch(e){}
+    V=V.filter(v=>v&&!/whatsapp/i.test(v.type||''));
+    const bd=new Set(L.filter(x=>!x.cancelled).map(x=>x.date));const vd=new Set();V.forEach(v=>{if(!v||!v.date||bd.has(v.date)||vd.has(v.date))return;vd.add(v.date);L.push({id:'v_'+v.date,date:v.date,visit:true,kind:tlab(v.type||''),fee:''})})}
+  L.sort((x,y)=>y.date.localeCompare(x.date));const last=L.find(x=>!x.cancelled&&!x.visit)||L.find(x=>!x.cancelled)||L[0];
   const who=p?{patientId:p.id,name:p.name,dob:p.dob||'',phone:p.phone||'',city:p.address||''}:{patientId:null,name:a0.name,dob:a0.dob||'',phone:a0.phone||'',city:a0.city||''};
   const paid=L.filter(x=>!x.cancelled).reduce((s,x)=>s+(+x.fee||0),0);
   R.innerHTML=`<div class="hist card" dir="rtl"><div class="row" style="justify-content:space-between;margin:0"><b dir="auto" style="font-size:17px">${h(who.name)}</b><button type="button" class="lnk" id="hsX">✕ قفل</button></div>
     <p class="muted" style="margin:2px 0 8px" dir="ltr">${[who.dob?h(ageTxt(who.dob)):'',h(who.phone),h(who.city)].filter(Boolean).join(' · ')}</p>
-    ${L.length?`<table class="htab"><thead><tr><th>اليوم</th><th>نوع الكشف</th><th>المبلغ</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.cancelled?'cx':''}"><td dir="ltr">${h(isoDmy(x.date))}</td><td dir="rtl"><span class="bkk" style="--kb:${kCol(x.kind)[1]};--kf:${kCol(x.kind)[2]}">${h(x.kind||'')}</span>${x.cancelled?' <span class="muted">ملغي</span>':''}</td><td dir="ltr">${x.fee===''||x.fee==null?'—':money(x.fee)}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">${L.filter(x=>!x.cancelled).length} حجز · إجمالي المدفوع ${money(paid)} جنيه</p>`:'<p class="muted">مفيش حجوزات قبل كده.</p>'}
-    <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn pri" id="hsBook">+ احجز تاني</button></div></div>`;
+    <div class="row" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="btn pri" id="hsBook">+ احجز تاني</button></div>
+    ${L.length?`<table class="htab"><thead><tr><th>اليوم</th><th>نوع الكشف</th><th>المبلغ</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.cancelled?'cx':''}${x.visit?' vrow':''}"><td dir="ltr">${h(isoDmy(x.date))}</td><td dir="rtl"><span class="bkk" style="--kb:${kCol(x.kind)[1]};--kf:${kCol(x.kind)[2]}">${h(x.kind||'')}</span>${x.cancelled?' <span class="muted">ملغي</span>':''}</td><td dir="ltr">${x.fee===''||x.fee==null?'—':money(x.fee)}</td></tr>`).join('')}</tbody></table>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">${L.filter(x=>!x.cancelled).length} زيارة${isSec()?'':` · إجمالي المدفوع ${money(paid)} جنيه`}</p>`:'<p class="muted">مفيش حجوزات قبل كده.</p>'}
+    </div>`;
   $('#hsX').onclick=()=>{R.innerHTML='';$('#bkQ').value=''};
   $('#hsBook').onclick=()=>{B.edit=null;B.prefill={...who,kind:last?last.kind:''};go('bookForm')}}
 const WA_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.6c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1-.8.9-.9 1.1-.3.2-.6.1a7.7 7.7 0 0 1-3.8-3.3c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 6 6 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3z"/></svg>';
 
+
+/* ===== day account: income − commission − expenses = clinic net; the secretary closes the day ===== */
+const accNum=v=>{const n=+String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d.]/g,'');return isFinite(n)?n:0};
+const accPcOk=a=>{const dc=B.dc;if(dc&&dc.closed&&dc.snap&&Array.isArray(dc.snap.pcIds))return dc.snap.pcIds.includes(a.id);return !!(a.arrived&&a.done)};
+function accCalc(exp){const A=B.list.filter(a=>!a.cancelled&&a.arrived);const inc=A.reduce((s,a)=>s+accNum(a.fee),0),pc=A.filter(accPcOk).reduce((s,a)=>s+accNum(a.pct??pctOf(a.kind)),0);
+  const ex=(exp||[]).reduce((s,e)=>s+accNum(e.v),0);return {A,inc,pc,ex,net:inc-pc-ex}}
+let accT=null;
+async function accSave(patch){const d=B.date;const cur=B.dc||{date:d,expenses:[],closed:false};const nv={...cur,...patch,date:d,updatedAt:Date.now()};B.dc=nv;
+  try{await S.db.doc('dayClose/'+d).set(nv);return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'الحساب ده اتقفل — مش مسموح تعديله':'متحفظش — اتأكد من النت',true);return false}}
+function drawAcc(){const el=$('#dAcc');if(!el)return;const d=B.date;if(d>today()){el.innerHTML='';return}
+  const dc=B.dc||{expenses:[]},closed=!!dc.closed,ed=canEdit(d)&&(!closed||!isSec());
+  const exp=(B.accExp&&B.accExp.d===d&&!closed)?B.accExp.L:(dc.expenses||[]).map(e=>({t:e.t||'',v:e.v??''}));
+  const c=accCalc(exp);const M=v=>money(v)+' ج';
+  const rows=exp.length?exp:(ed?[{t:'',v:''}]:[]);
+  el.innerHTML=`<h3>🧾 حساب اليوم</h3>
+   <div class="dexp"><b>مصروفات</b>
+    ${rows.map((e,i)=>`<div class="dexr"><input data-et="${i}" value="${h(e.t)}" placeholder="اتصرف على إيه" ${ed?'':'disabled'}><input data-ev="${i}" value="${h(e.v)}" inputmode="decimal" dir="ltr" placeholder="المبلغ" ${ed?'':'disabled'}>${ed?`<button type="button" class="ib" data-ex="${i}" title="شيل">✕</button>`:''}</div>`).join('')||'<p class="muted" style="margin:4px 0">مفيش مصروفات.</p>'}
+    ${ed?'<button type="button" class="btn sec sm" id="dexAdd">+ مصروف</button>':''}</div>
+   <table class="dact">
+    ${c.A.map(a=>`<tr><td dir="auto">${h(a.name)}</td><td class="muted">${h(a.kind||'')}</td><td>${M(accNum(a.fee))}</td><td class="muted">${accPcOk(a)?'نسبة '+M(accNum(a.pct??pctOf(a.kind))):(a.done?'<span class="nopc">من غير نسبة (تم بعد قفل الحساب)</span>':'<span class="nopc">من غير نسبة (مش متعلم تم)</span>')}</td></tr>`).join('')||'<tr><td class="muted" colspan="4">لسه محدش متعلم عليه «حضرت».</td></tr>'}
+    ${exp.filter(e=>String(e.t).trim()||accNum(e.v)).map(e=>`<tr class="dx"><td dir="auto">مصروف: ${h(e.t||'—')}</td><td></td><td>− ${M(accNum(e.v))}</td><td></td></tr>`).join('')}
+   </table>
+   <div class="dsum"><span>إجمالي الدخل <b>${M(c.inc)}</b></span><i>−</i><span>إجمالي النسبة <b>${M(c.pc)}</b></span><i>−</i><span>إجمالي المصروفات <b>${M(c.ex)}</b></span><i>=</i><span class="net">صافي دخل العيادة <b>${M(c.net)}</b></span></div>
+   ${closed?`<p class="dcl">✓ الحساب اتقفل${dc.closedAt?' الساعة '+new Date(dc.closedAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):''}${!isSec()&&dc.closedBy?' — '+h(dc.closedBy):''}</p>
+     ${!isSec()&&c.A.some(a=>a.done&&!accPcOk(a))?`<p class="muted" style="font-size:13px;margin:4px 0">${c.A.filter(a=>a.done&&!accPcOk(a)).length} حالة اتعلم عليها «تم» بعد قفل الحساب — نسبتها مش محسوبة.</p>`:''}
+     ${!isSec()&&dc.snap&&(dc.snap.inc!==c.inc||dc.snap.pc!==c.pc||dc.snap.ex!==c.ex)?`<p class="dwarn">⚠ الأرقام اتغيرت بعد القفل. وقت القفل كانت: دخل ${M(dc.snap.inc)} − نسبة ${M(dc.snap.pc)} − مصروفات ${M(dc.snap.ex)} = ${M(dc.snap.net)}</p>`:''}
+     ${!isSec()?'<button type="button" class="btn sec sm" id="dReopen">افتح الحساب تاني</button>':''}`
+    :(canEdit(d)?`<button type="button" class="btn pri" id="dClose">✓ تم — اقفل حساب اليوم</button>`:'')}`;
+  const grab=()=>{const L=[];el.querySelectorAll('[data-et]').forEach(i=>{const k=+i.dataset.et;L[k]={t:i.value,v:el.querySelector(`[data-ev="${k}"]`).value}});return L};
+  const keep=()=>{B.accExp={d,L:grab()};clearTimeout(accT);accT=setTimeout(()=>accSave({expenses:B.accExp.L.filter(e=>String(e.t).trim()||String(e.v).trim()).map(e=>({t:String(e.t).trim(),v:accNum(e.v)}))}),700);
+    const cc=accCalc(B.accExp.L);const sm=el.querySelector('.dsum');if(sm)sm.innerHTML=`<span>إجمالي الدخل <b>${M(cc.inc)}</b></span><i>−</i><span>إجمالي النسبة <b>${M(cc.pc)}</b></span><i>−</i><span>إجمالي المصروفات <b>${M(cc.ex)}</b></span><i>=</i><span class="net">صافي دخل العيادة <b>${M(cc.net)}</b></span>`};
+  el.querySelectorAll('[data-et],[data-ev]').forEach(i=>{i.oninput=keep;i.onblur=()=>setTimeout(()=>{if(!el.contains(document.activeElement))drawAcc()},50)});
+  el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const L=grab();L.splice(+b.dataset.ex,1);B.accExp={d,L};keep();drawAcc()});
+  if($('#dexAdd'))$('#dexAdd').onclick=()=>{const L=grab();L.push({t:'',v:''});B.accExp={d,L};drawAcc();const ins=el.querySelectorAll('[data-et]');if(ins.length)ins[ins.length-1].focus()};
+  if($('#dClose'))$('#dClose').onclick=async()=>{clearTimeout(accT);const L=grab().filter(e=>String(e.t).trim()||String(e.v).trim()).map(e=>({t:String(e.t).trim(),v:accNum(e.v)}));const cc=accCalc(L);
+    if(L.some(e=>!e.t||!e.v)){toast('اكتب البيان والمبلغ لكل مصروف',true);return}
+    const nd=cc.A.filter(a=>!a.done);
+    if(!(await dialog('تقفل حساب اليوم؟',`<div dir="rtl">${nd.length?`<p style="margin-top:0;color:#c62828;font-weight:700">⚠ ${nd.length} حالة حضرت ولسه الدكتور ما علّمش عليها «تم» — نسبتها مش هتتحسب:<br><span style="font-weight:500">${nd.map(a=>h(a.name)).join('، ')}</span></p>`:''}<p style="margin-top:0">إجمالي الدخل <b>${M(cc.inc)}</b> − النسبة <b>${M(cc.pc)}</b> − المصروفات <b>${M(cc.ex)}</b></p><p style="font-size:18px">= صافي دخل العيادة <b>${M(cc.net)}</b></p><p class="muted" style="font-size:13px">بعد القفل مش هينفع تعدّل حاجة في اليوم ده.</p></div>`,[['رجوع','',false],['تم — اقفل','pri',true]])))return;
+    B.accExp=null;if(await accSave({expenses:L,closed:true,closedAt:Date.now(),closedBy:($('#roleTag')&&!$('#roleTag').hidden?$('#roleTag').textContent.replace('👩‍💼','').trim():'')||S.email||'',snap:{inc:cc.inc,pc:cc.pc,ex:cc.ex,net:cc.net,pcIds:cc.A.filter(a=>a.done).map(a=>a.id)}})){toast('اتقفل حساب اليوم');drawBookings()}};
+  if($('#dReopen'))$('#dReopen').onclick=async()=>{const sn=B.dc&&B.dc.snap?{...B.dc.snap}:null;if(sn)delete sn.pcIds;if(await accSave({closed:false,closedAt:null,snap:sn}))drawBookings()}}
 /* ===== bookings calendar: today → 6 months ===== */
 const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function calMonths(){const cur=today().slice(0,7);const first=isSec()?secMin().slice(0,7):(B.calFrom||cur);const out=[];for(let m=first;m<=ymAdd(cur,6);m=ymAdd(m,1))out.push(m);return out}
-function bkHdr(){const el=$('#bkgT');if(!el)return;const td=today();let n=0,d=0;for(const k in B.stats){const st=B.stats[k];if(k>=td&&st&&st.n>0){n+=st.n;d++}}
-  el.textContent=n?`${n}ح - ${d}ي`:'';$('#bkgBtn').title=n?`${n} حجز في ${d} يوم من النهارده ولقدام`:''}
+function bkHdr(){const el=$('#bkgT');if(!el)return;const td=today();let n=0,d=0,nf=0;for(const k in B.stats){const st=B.stats[k];if(k>=td&&st&&st.n>0){n+=st.n;d++;nf+=st.nf||0}}
+  el.innerHTML=n?`<span>N<b>${nf}</b></span><span>B<b>${n}</b></span><span>D<b>${d}</b></span>`:'';$('#bkgBtn').title=n?`من اليوم ولقدام: N = ${nf} حالة جديدة من غير ملف · B = ${n} حجز · D = ${d} يوم فيهم حجز`:''}
 function calSub(){const ms=calMonths();B.calSubs=B.calSubs||{};
   ms.forEach(ym=>{if(B.calSubs[ym])return;B.calSubs[ym]=S.db.collection('dayStats').where('ym','==',ym).onSnapshot(sn=>{sn.docs.forEach(d=>{B.stats[d.id]=d.data()});bkHdr();if(S.view==='bookings')drawCal()},e=>console.warn(e))})}
-async function calBackfill(){if(isSec()||B.cfg.statsV===2||B.backfilling)return;B.backfilling=true;
+async function calBackfill(){if(isSec()||B.cfg.statsV===3||B.backfilling)return;B.backfilling=true;
   try{let all=[];if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>all.push(d.data()))}else if(S.db.dump){all=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}
-    const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0};st.n++;st[kCat(a.kind)]++});
+    const by={};all.forEach(a=>{if(!a||!a.date||a.cancelled)return;const st=by[a.date]=by[a.date]||{date:a.date,ym:a.date.slice(0,7),n:0,j:0,a:0,m:0,nf:0};st.n++;st[kCat(a.kind)]++;if(!a.patientId)st.nf++});
     for(const d in by){by[d].updatedAt=Date.now();B.stats[d]=by[d];await S.db.doc('dayStats/'+d).set(by[d])}
-    await bkCfgSave({statsV:2});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
+    await bkCfgSave({statsV:3});if(S.view==='bookings')drawCal()}catch(e){console.warn('backfill',e)}B.backfilling=false}
 function renderCal(){calSub();calBackfill();setTimeout(()=>{if(S.view==='bookings')drBar()},0);
   app.innerHTML=`<div class="bk" dir="rtl"><div class="bkh"><h1>الحجوزات</h1><span class="sp"></span>
     ${isSec()?'':`<button class="btn ghost sm" id="bkImp" title="استيراد حجوزات من ملف Notion (CSV أو ZIP أو HTML)">📥 استيراد من Notion</button><button class="btn ghost sm" id="bkSet">⚙︎ الإعدادات</button>`}
-    <button class="btn pri" id="calToday">النهارده</button></div>
+    <button class="btn pri" id="calToday">اليوم</button></div>
     <div class="bksr"><input type="search" id="bkQ" placeholder="🔍 ابحث عن مريض بالاسم أو التليفون — حجوزاته السابقة واحجز تاني" dir="rtl" autocomplete="off"><div id="bkRes"></div></div>
     <div class="callg"><span><i class="dot g"></i>فيه مكان</span><span><i class="dot o"></i>قرب يتملى</span><span><i class="dot r"></i>كامل</span><span><i class="dot x"></i>مغلق</span><span>ج جديد · ع إعادة · م مستعجل</span></div>
     ${isSec()?'':'<button class="lnk" id="calPrev">↥ اعرض الشهر اللي قبله</button>'}
@@ -1710,7 +1784,7 @@ function drawCal(){const el=$('#calBody');if(!el)return;const td=today(),mn=isSe
       const st=B.stats[d]||{n:0,j:0,a:0,m:0},why=closedWhy(d),cap=capOf(d),past=d<td;
       const lvl=why?'x':st.n>=cap&&cap>0?'r':st.n>=cap*.7?'o':'g';
       cells+=`<button class="cd ${past?'past':''} ${d===td?'td':''} l${lvl}" data-d="${d}" title="${h(WD[wDay(d)])} ${h(isoDmy(d))}">
-        <span class="dn">${dd}</span>${why?`<span class="clz">مغلق</span>${st.n?`<span class="cc r">${st.n}</span>`:''}`:(past&&!st.n?'':`<span class="cc" dir="ltr">${st.n}<small>/${cap}</small></span>`)}
+        <span class="dn">${dd}</span>${why?`<span class="clz">مغلق</span>${st.n?`<span class="cc r">${st.n}</span>`:''}`:(past&&!st.n?'':`<span class="cc${st.n?'':' c0'}" dir="ltr">${st.n}<small>/${cap}</small></span>`)}
         ${st.n&&!why?`<span class="cm" dir="rtl">ج${st.j} ع${st.a} م${st.m}</span>`:''}</button>`}
     return `<section class="calm"><h2>${MONTHS[m-1]} ${y}</h2><div class="cg">${['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'].map(w=>`<div class="cw">${w}</div>`).join('')}${cells}</div></section>`}).join('');
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{B.date=b.dataset.d;go('bookDay')})}
@@ -1810,7 +1884,7 @@ async function bkImport(){
   const sel=k=>`<select id="im_${k}"><option value="-1">— مش موجود —</option>${hd.map((x,i)=>`<option value="${i}" ${g[k]===i?'selected':''}>${h(x||('عمود '+(i+1)))}</option>`).join('')}</select>`;
   const pr=dialog('📥 استيراد حجوزات من Notion',`<div dir="rtl"><p class="muted" style="margin-top:0;font-size:14px">لقيت <b>${rows.length}</b> صف في <span dir="ltr">${h(tb.name.split('/').pop())}</span>. اختار كل خانة تيجي من أنهي عمود:</p>
     <div class="imgrid">${IMPF.map(([k,l,,req])=>`<label for="im_${k}">${l}${req?' *':''}</label>${sel(k)}`).join('')}</div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من النهارده ولقدام بس</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من اليوم ولقدام بس</label>
     <div id="imPv" class="impv"></div><div class="err" id="imErr"></div></div>`,[['إلغاء','',0],['التالي','pri',1]]);
   let mdy=false;const col=k=>+$('#im_'+k).value;
   const build=()=>{const c={};IMPF.forEach(([k])=>c[k]=col(k));
@@ -1846,7 +1920,7 @@ async function bkImport(){
   const fileKeys=new Set(items.map(b=>b.nk));const stale=ex.filter(a=>a&&a.imported==='notion'&&a.nk&&!fileKeys.has(a.nk));
   if(!add.length&&!stale.length){await dialog('مفيش حجوزات جديدة',`<p dir="rtl">كل الحجوزات اللي في الملف (${items.length}) موجودة في البرنامج بالفعل — مفيش حاجة هتتضاف.</p>`,[['تمام','pri',0]]);return}
   const dd=new Set(add.map(a=>a.date)),fut=add.filter(a=>a.date>=today()).length,lk=add.filter(a=>a.patientId).length;
-  const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من النهارده ولقدام)`:''}.</p>
+  const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من اليوم ولقدام)`:''}.</p>
      <p class="muted" style="font-size:14px;margin:4px 0">${lk} حجز اتربط بملف المريض (الاسم والتليفون وتاريخ الميلاد اتاخدوا من البرنامج) · ${add.length-lk} من غير ملف${dup?` · ${dup} موجودين قبل كده ومش هيتكرروا`:''}</p>
      ${st.review.length?`<details style="margin:6px 0"><summary style="cursor:pointer;color:#e65100;font-weight:700">⚠ ${st.review.length} محتاجين مراجعة</summary><div style="font-size:13px;line-height:1.7">${st.review.map(h).join('<br>')}</div></details>`:''}
      ${stale.length?`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:500;color:#b71c1c"><input type="checkbox" id="imStale" style="width:auto;min-height:0;margin-top:4px"> امسح ${stale.length} حجز كانوا اتنقلوا قبل كده من Notion ومش موجودين في الملف ده</label>`:''}
@@ -1937,8 +2011,8 @@ async function bkSettings(){
     <p style="margin:16px 0 6px"><b>إجازات بتاريخ</b></p>
     ${clDays.length?`<div class="cll">${clDays.map(d=>`<label><input type="checkbox" data-cl="${d}"> شيل: <b dir="ltr">${h(isoDmy(d))}</b> ${h(WD[wDay(d)])} ${cl[d]?'— '+h(cl[d]):''}</label>`).join('')}</div>`:'<p class="muted" style="font-size:14px;margin:0">مفيش إجازات جاية.</p>'}
     <div class="clad"><div><label for="clF_t">من</label>${dmyField('clF','',true)}</div><div><label for="clT_t">إلى <span class="muted">(اختياري)</span></label>${dmyField('clT','',true)}</div><div><label for="clR">السبب</label><input id="clR" placeholder="سفر، عيد…"></div></div>
-    <p style="margin:18px 0 8px"><b>الأسعار</b> <span class="muted">(بتنزل لوحدها مع نوع الكشف، وممكن تتغير لأي مريض)</span></p>
-    <div class="prz2">${KCOLS.map(col=>`<div class="prz">${col.map(k=>{const [,bg,fg]=kCol(k);return `<label dir="rtl" style="--kb:${bg};--kf:${fg}"><span class="pk">${h(k)}</span><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}" placeholder="EGP"></label>`}).join('')}</div>`).join('')}</div>
+    <p style="margin:18px 0 8px"><b>الأسعار والنسبة</b> <span class="muted">(السعر بينزل لوحده مع نوع الكشف ويتغير لأي مريض · النسبة بتتحسب لما السكرتيرة تعلّم «حضرت»، وانت بس اللي تغيرها)</span></p>
+    <div class="prz2">${KCOLS.map(col=>`<div class="prz">${col.map(k=>{const [,bg,fg]=kCol(k);return `<label dir="rtl" style="--kb:${bg};--kf:${fg}"><span class="pk">${h(k)}</span><span class="prow"><span><small>السعر</small><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}" placeholder="EGP"></span><span><small>النسبة</small><input inputmode="numeric" dir="ltr" data-pc="${h(k)}" value="${h((B.cfg.pct||{})[k]??'')}" placeholder="0"></span></span></label>`}).join('')}</div>`).join('')}</div>
     <p style="margin:18px 0 6px"><b>رسالة تذكير الواتساب</b></p>
     <textarea id="waMsg" dir="rtl" rows="5" style="width:100%">${h(B.cfg.waMsg||WA_DEF)}</textarea>
     <div class="wat watf"><span class="muted">تنسيق واتساب:</span><button type="button" class="fmt" data-wrap="*" title="بولد"><b>B</b></button><button type="button" class="fmt" data-wrap="_" title="مايل"><i>I</i></button><button type="button" class="fmt" data-wrap="~" title="خط في النص"><s>S</s></button><span class="muted" style="font-size:12px">علّم على الكلام ودوس</span></div>
@@ -1980,6 +2054,7 @@ async function bkSettings(){
    const hit=[];for(const d of added){const n=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled).length;if(n)hit.push(isoDmy(d)+' ('+n+')')}
    if(hit.length)await dialog('في حجوزات في الأيام دي',`<p dir="rtl">قفلت أيام فيها حجوزات: ${h(hit.join('، '))}. الحجوزات دي هتفضل موجودة، والسكرتيرة هتشوفها في يوم مقفول عشان تنقلها.</p>`,[['تمام','pri',0]])}
   const prices={};document.querySelectorAll('.prz [data-k]').forEach(i=>{const v=i.value.trim();if(v!=='')prices[i.dataset.k]=+v||0});
+  const pct={};document.querySelectorAll('.prz [data-pc]').forEach(i=>{const v=i.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(v!=='')pct[i.dataset.pc]=+v||0});B.cfg.pct=pct;
   try{await bkCfgSave({prices:{...KDEF,...prices}})}catch(e){toast('الإعدادات متحفظتش',true)}
   const act=(document.querySelector('[name=acA]:checked')||document.querySelector('[name=acA]')||{}).value||'';
   if(act==='new'&&!cur&&!($('#acUser').value||'').trim()&&!$('#acPw').value){toast('اتحفظ');return}
@@ -2010,7 +2085,7 @@ async function bkPatient(a,quiet){
     else if(cand.length&&quiet)return null;
     let made=false;if(!p){const now=Date.now();p={id:uid(),name:a.name,dob:a.dob||'',sex:'',phone:a.phone||'',address:a.city||'',genDx:'',impression:'',weight:'',height:'',measuredOn:'',createdAt:now,createdOn:a.date,updatedAt:now,source:'booking'};
       if(!(await save('patients/'+p.id,p)))return null;S.patients.set(p.id,p);made=true}
-    await bkSave({...a,patientId:p.id,...(made?{newFile:true}:{})})}
+    await bkSave({...a,patientId:p.id,...(made?{newFile:true}:{})});bkStats(a.date)}
   return p;
 }
 async function openFromBooking(a){
@@ -2026,6 +2101,8 @@ async function openFromBooking(a){
 let goneShown=false;async function secGone(){if(goneShown)return;goneShown=true;app.innerHTML='<div class="card empty"><h2>الحساب اتقفل</h2><p class="muted">الحساب ده مبقاش ليه صلاحية. كلّم الدكتور.</p></div>';try{await FB.U.signOut(FB.auth)}catch(e){}}
 async function secBoot(db,u){
   S.db=db;S.role='sec';S.email=u.email||'';clearTimeout(failT);
+  document.body.classList.add('secMode');{const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content='#e91e8c'}
+  {const t=$('#roleTag');t.hidden=false;t.textContent='👩‍💼';try{const sd=await db.doc('staff/'+u.uid).get();const un=sd.exists&&sd.data().username;if(un)t.textContent='👩‍💼 '+un}catch(e){}}
   document.querySelectorAll('header .hb').forEach(b=>{if(b.id!=='outBtn'&&b.id!=='hdrT')b.hidden=true});
   await bkCfg();
   db.collection('directory').onSnapshot(sn=>{B.dir=new Map(sn.docs.map(d=>[d.id,{...d.data(),id:d.id}]))},e=>{console.warn(e);if(/permission/i.test(e.code||e.message||''))secGone()});
@@ -2053,11 +2130,14 @@ const FB={};
 const fbBad=o=>{if(Array.isArray(o))return o.some(x=>Array.isArray(x)||fbBad(x));if(o&&typeof o==='object')return Object.keys(o).some(k=>!k||k.length>300||/^__.*__$/.test(k)||fbBad(o[k]));return false};
 const fbEnc=o=>{const c=JSON.parse(JSON.stringify(o));return fbBad(c)?{_json:JSON.stringify(c)}:c};
 const fbDec=d=>d&&typeof d._json==='string'?JSON.parse(d._json):d;
-const fbDir=p=>({name:p.name||'',phone:p.phone||'',dob:p.dob||'',address:p.address||'',sex:p.sex||'',updatedAt:Date.now()});
+const fbDir=p=>({name:p.name||'',phone:p.phone||'',dob:p.dob||'',address:p.address||'',sex:p.sex||'',vh:Array.isArray(p.vh)?p.vh:[],updatedAt:Date.now()});
 async function fbLoadSDK(){
   const [A,F,U]=await Promise.all([import(FB_URL+'firebase-app.js'),import(FB_URL+'firebase-firestore.js'),import(FB_URL+'firebase-auth.js')]);
   FB.A=A;FB.F=F;FB.U=U;FB.app=A.initializeApp(FB_CONFIG);FB.auth=U.getAuth(FB.app);
-  try{FB.fs=F.initializeFirestore(FB.app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.warn('no offline cache',e);FB.fs=F.getFirestore(FB.app)}
+  /* phones: the installed app and a Chrome tab share one offline copy; a sleeping tab could keep it locked,
+     so on phones the window that opens now takes it over */
+  const phone=matchMedia('(pointer:coarse)').matches||matchMedia('(display-mode: standalone)').matches;
+  try{FB.fs=F.initializeFirestore(FB.app,{localCache:F.persistentLocalCache({tabManager:phone&&F.persistentSingleTabManager?F.persistentSingleTabManager({forceOwnership:true}):F.persistentMultipleTabManager()})})}catch(e){console.warn('no offline cache',e);FB.fs=F.getFirestore(FB.app)}
 }
 function fbDB(){
   const F=FB.F,fs=FB.fs,store={};
@@ -2130,12 +2210,14 @@ async function fbStart(){
     $('#newPat').hidden=false;['quickRx','setBtn'].forEach(i=>{const b=$('#'+i);if(b)b.hidden=false});
     const so=$('#outBtn');if(so){so.hidden=false;so.title='Signed in as '+(u.email||'');so.onclick=async()=>{if(await dialog('Sign out?','<p>You will need your email and password to open the notebook again on this device.</p>',[['Cancel','',false],['Sign out','pri',true]]))FB.U.signOut(FB.auth)}}
     app.innerHTML='<div class="card empty"><p class="muted">Loading patients…</p></div>';
+    setTimeout(()=>{const c=app.querySelector('.card.empty .muted');if(c&&/Loading patients/.test(c.textContent)){c.parentNode.insertAdjacentHTML('beforeend','<p class="muted" style="font-size:14px">Taking long? Close the notebook in the other Chrome tabs or windows, then press reload.</p><button class="btn pri" onclick="location.reload()">Reload</button>')}},20000);
     const db=fbDB();await rxInit();startBackup(db);boot(db);setTimeout(()=>fbMigrateOffer(db),1500);setTimeout(()=>fbCounts(db),6000)})}
-async function fbCounts(db){try{const m=await db.doc('meta/counts').get();if(m.exists&&m.data().v===2)return;
+async function fbCounts(db){try{const m=await db.doc('meta/counts').get();if(m.exists&&m.data().v===3)return;
   const all=await db.fullLoad(true);if(!Object.keys(all).some(k=>k.startsWith('patients/')))return;const c={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId){const x=c[v.patientId]=c[v.patientId]||[0,0];x[isWA(v)?1:0]++}});
-  const up={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('patients/')&&v){const [t,w]=c[k.slice(9)]||[0,0];if(v.visitCount!==t||v.waCount!==w)up[k]={...v,visitCount:t,waCount:w}}});
+  const VV={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId)(VV[v.patientId]=VV[v.patientId]||[]).push(v)});
+  const up={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('patients/')&&v){const [t,w]=c[k.slice(9)]||[0,0];const vh=vhOf(VV[k.slice(9)]||[]);if(v.visitCount!==t||v.waCount!==w||(v.vh||[]).join()!==vh.join())up[k]={...v,visitCount:t,waCount:w,vh}}});
   if(Object.keys(up).length)await db.load(up,true,()=>{});Object.entries(up).forEach(([k,v])=>S.patients.set(k.slice(9),v));
-  await db.doc('meta/counts').set({v:2,at:Date.now()});if(S.view==='list')renderList()}catch(e){console.warn('counts',e)}}
+  await db.doc('meta/counts').set({v:3,at:Date.now()});if(S.view==='list')renderList()}catch(e){console.warn('counts',e)}}
 
 /* first time in the cloud: offer to upload the records already saved on this computer */
 async function fbMigrateOffer(db){try{
@@ -2156,5 +2238,6 @@ else{let ok=true;try{localStorage.setItem('pn.t','1')}catch(e){ok=false}
   if(ok){localDB().then(d=>{startBackup(d);boot(d)}).catch(e=>{clearTimeout(failT);console.error(e);app.innerHTML='<div class="card empty"><h2>Could not open local storage</h2><p class="muted">'+h(e.message||e)+'</p></div>'})}else{clearTimeout(failT);app.innerHTML='<div class="card empty"><h2>Storage blocked</h2><p class="muted">This browser is blocking local storage for files. Open the page in Chrome or Edge.</p></div>'}}
 }
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
