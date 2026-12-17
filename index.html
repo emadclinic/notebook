@@ -94,6 +94,8 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 #rtbar{display:none;gap:6px;margin:0 0 6px;position:sticky;top:0;z-index:30;background:var(--card);padding:6px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);width:max-content;max-width:100%;flex-wrap:wrap}
 @media(min-width:701px){#rtbar{top:72px}}
 #rtbar.on{display:flex}
+#rtbar.dock{position:fixed;margin:0;z-index:60;top:auto;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#rtbar.dock button{min-width:42px;min-height:40px}
 #rtbar button{min-width:40px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;padding:0 10px}
 #rtbar .hlb{background:#fff176;color:#222}
 /* next visit to-do */
@@ -591,7 +593,13 @@ RTBAR.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
     if(on){document.execCommand('bold');document.execCommand('underline')}else{if(!document.queryCommandState('bold'))document.execCommand('bold');if(!document.queryCommandState('underline'))document.execCommand('underline')}}
   else document.execCommand(b.dataset.c,false,null);
   ed.dispatchEvent(new Event('input',{bubbles:true}))});
-document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rt')){t.parentNode.insertBefore(RTBAR,t);RTBAR.classList.add('on')}});
+/* on phones the system Cut/Copy/Paste bubble opens above the selected text and can't be moved,
+   so there the toolbar sits at the bottom of the screen, just above the keyboard */
+const RT_TOUCH=matchMedia('(pointer:coarse)').matches;
+function rtDock(){if(!RT_TOUCH||!RTBAR.classList.contains('on'))return;const vv=window.visualViewport;const H=vv?vv.height:innerHeight,T=vv?vv.offsetTop:0,L=vv?vv.offsetLeft:0,W=vv?vv.width:innerWidth;
+  RTBAR.style.top=Math.round(T+H-RTBAR.offsetHeight-8)+'px';RTBAR.style.left=Math.round(L+Math.max(6,(W-RTBAR.offsetWidth)/2))+'px'}
+if(RT_TOUCH){RTBAR.classList.add('dock');document.body.appendChild(RTBAR);if(window.visualViewport){visualViewport.addEventListener('resize',rtDock);visualViewport.addEventListener('scroll',rtDock)}addEventListener('scroll',rtDock,{passive:true})}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rt')){if(!RT_TOUCH)t.parentNode.insertBefore(RTBAR,t);RTBAR.classList.add('on');rtDock();setTimeout(rtDock,350)}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rt'))setTimeout(()=>{const a=document.activeElement;if(!a||!a.classList||!a.classList.contains('rt'))RTBAR.classList.remove('on')},150)});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('rt'))t.classList.toggle('rte',!t.textContent.trim())},true);
 document.addEventListener('paste',e=>{const t=e.target&&e.target.closest&&e.target.closest('.rt');if(!t)return;e.preventDefault();const x=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,x)});
@@ -1123,7 +1131,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 32';
+const APPVER='17 Dec 2026 · cloud 33';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
