@@ -1168,7 +1168,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 40';
+const APPVER='17 Dec 2026 · cloud 41';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1479,7 +1479,7 @@ async function waImage(a,txt){if(txt==null)txt=waFill(waImgText(a),a);const cfg=
   const lines=[];String(txt??waText(a)).replace(/\d[\d\-\/.:]*\d/g,m=>'\u202A'+m+'\u202C').split('\n').forEach(par=>{if(!par.trim()){lines.push([]);return}
     const words=[];waRuns(par).forEach(r=>r.t.split(/(\s+)/).forEach(w=>{if(w)words.push({...r,t:w})}));
     let cur=[],w=0;words.forEach(wd=>{x.font=font(wd);const ww=x.measureText(wd.t).width;if(w+ww>W-2*P&&cur.length&&wd.t.trim()){lines.push(cur);cur=[];w=0;if(!wd.t.trim())return}cur.push({...wd,w:ww});w+=ww});lines.push(cur)});
-  const nm=String(a&&a.name||'').trim(),top=nm?520:430,H=top+lines.length*LH+150;c.width=W;c.height=H;
+  const nm=String(a&&a.name||'').trim(),top=nm?520:430,yn=top+lines.length*LH+40,H=yn+190;c.width=W;c.height=H;
   x.fillStyle=cfg.bg;x.fillRect(0,0,W,H);
   x.fillStyle=cfg.ac;x.fillRect(0,0,W,16);x.fillRect(0,H-16,W,16);
   const lg=await waLogo();if(lg){x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=18;x.drawImage(lg,W/2-120,50,240,240);x.restore()}
@@ -1491,6 +1491,9 @@ async function waImage(a,txt){if(txt==null)txt=waFill(waImgText(a),a);const cfg=
   x.textAlign='right';x.textBaseline='alphabetic';
   lines.forEach((ln,k)=>{const y=top+LH*(k+.8);const tw=ln.reduce((s,r)=>s+r.w,0);let xx=W/2+tw/2;
     ln.forEach(r=>{x.font=font(r);x.fillStyle=cfg.fg;x.fillText(r.t,xx,y);if(r.s){x.fillRect(xx-r.w,y-FS*.32,r.w,3)}xx-=r.w})});
+  /* reply buttons: نعم (green) / لا (red) */
+  const pill=(cx,col,txt)=>{x.font=`bold 44px ${FF}`;const tw=x.measureText(txt).width,pw=tw+70,ph=92,px=cx-pw/2,py=yn;x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,46):x.rect(px,py,pw,ph);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(txt,cx,py+62)};
+  x.direction='rtl';pill(W*0.72,'#2e7d32','نعم = للتأكيد');pill(W*0.28,'#c62828','لا = للإلغاء');
   return await new Promise(r=>c.toBlob(r,'image/png'))}
 async function waSendImage(a){try{toast('جاري تجهيز الصورة…');const blob=await waImage(a);const f=new File([blob],'تذكير-'+isoDmy(a.date).replace(/\//g,'-')+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f]});return}
@@ -1559,7 +1562,7 @@ function drawBookings(){
       <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
         <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
-        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" data-wa="${h(a.id)}" title="${B.cfg.waMode==='text'?'رسالة تذكير واتساب':'تذكير واتساب كصورة فيها لوجو العيادة'}" aria-label="رسالة تذكير واتساب">${WA_SVG}</a>`:''}
+        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="رسالة تذكير نص على واتساب المريض" aria-label="رسالة تذكير واتساب">${WA_SVG}</a><button type="button" class="ib wai" data-wai="${h(a.id)}" title="تذكير واتساب كصورة فيها لوجو العيادة" aria-label="تذكير صورة">🖼</button>`:''}
         ${ed?`<span class="bka"><button class="ib" data-mv="-1" title="لفوق" ${i?'':'disabled'}>↑</button><button class="ib" data-mv="1" title="لتحت" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-ed title="تعديل">✎</button><button class="ib x" data-cx title="إلغاء الحجز">✕</button></span>`:''}</div></li>`}).join('')}</ol>`
      :''}
    ${ed&&!why&&free?`<ol class="bkl slots" start="${L.length+1}">${Array.from({length:free},(_,k)=>`<li class="bki slot"><span class="bkn">${L.length+k+1}</span><button class="slotb" data-slot>خانة فاضية — اضغط للحجز</button></li>`).join('')}</ol>`:''}
@@ -1570,7 +1573,7 @@ function drawBookings(){
    ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
    ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
   bkDragWire(el);
-  el.querySelectorAll('[data-wa]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(B.cfg.waMode==='text')return;ev.preventDefault();const a=B.list.find(x=>x.id===b.dataset.wa);if(a)waSendImage(a)});
+  el.querySelectorAll('[data-wai]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=B.list.find(x=>x.id===b.dataset.wai);if(a)waSendImage(a)});
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
     li.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>bkMove(a,+b.dataset.mv));
@@ -1832,8 +1835,6 @@ async function bkSettings(){
     <div class="wat"><span class="muted">دوس عشان تحط في مكان الماوس:</span> <button type="button" class="chip" data-ins="{اليوم}">{اليوم}</button><button type="button" class="chip" data-ins="{التاريخ}">{التاريخ}</button><button type="button" class="chip" data-ins="{الاسم}">{الاسم}</button><button type="button" class="lnk" id="waDef">رجّع الرسالة الأصلية</button></div>
     <p class="muted" style="font-size:13px;margin:4px 0 4px">{اليوم} و{التاريخ} لازم يفضلوا في الرسالة — بيتغيروا لوحدهم ليوم وتاريخ الحجز. {الاسم} اختياري.</p>
     <div class="wapv" id="waPv"></div><div class="err" id="waErr"></div>
-    <p style="margin:12px 0 4px"><b>زرار الواتساب يبعت</b></p>
-    <div class="wko"><label><input type="radio" name="waMode" value="img" ${B.cfg.waMode==='text'?'':'checked'}> 🖼 صورة فيها اللوجو واسم المريض</label><label><input type="radio" name="waMode" value="text" ${B.cfg.waMode==='text'?'checked':''}> ✉️ رسالة نص</label></div>
     <p style="margin:12px 0 4px"><b>ألوان رسالة الصورة 🖼</b> <span class="muted" style="font-size:12px">(الواتساب نفسه مش بيدعم ألوان في الكلام — الألوان بتظهر في الصورة بس)</span></p>
     <div class="wacol"><label>لون الكلام <input type="color" id="waFg" value="${h(waiCfg().fg)}"></label><label>لون الخلفية <input type="color" id="waBg" value="${h(waiCfg().bg)}"></label><label>لون اسم العيادة <input type="color" id="waAc" value="${h(waiCfg().ac)}"></label><button type="button" class="btn sec sm" id="waImgPv">👁 معاينة الصورة</button></div>
     <img id="waImgOut" class="waimg" alt="" hidden>
@@ -1859,7 +1860,7 @@ async function bkSettings(){
      const d=addDays(today(),2);const bl=await waImage({date:d,name:'محمد أحمد'},waFill((ta.value.trim()||WA_DEF).replace(/\*?\{الاسم\}\*?/g,'*{الاسم}*'),{date:d,name:'محمد أحمد'}));Object.assign(B.cfg,keep);const im=$('#waImgOut');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(bl);im.hidden=false};
    const sb=[...document.querySelectorAll('#dlgA button')].pop();if(sb){const oc=sb.onclick;sb.onclick=ev=>{if(!(/\{اليوم\}/.test(ta.value)&&/\{التاريخ\}/.test(ta.value))){ev.preventDefault();ev.stopImmediatePropagation();$('#waErr').textContent='⚠ لازم الرسالة يكون فيها {اليوم} و{التاريخ} قبل الحفظ.';ta.focus();return}if(oc)return oc.call(sb,ev)}}}
   const waNew=()=>{const v=$('#waMsg').value.trim();return v===WA_DEF?'':v};let waV='',waC={};
-  const _pr=pr.then(r=>{if(r===1){waV=waNew();waC={waFg:$('#waFg').value,waBg:$('#waBg').value,waAc:$('#waAc').value,waMode:(document.querySelector('[name=waMode]:checked')||{}).value==='text'?'text':'img'}}return r});const r=await _pr;
+  const _pr=pr.then(r=>{if(r===1){waV=waNew();waC={waFg:$('#waFg').value,waBg:$('#waBg').value,waAc:$('#waAc').value}}return r});const r=await _pr;
   if(r!==1)return;
   {const cap=Math.max(0,parseInt(($('#capN').value||'').replace(/\D/g,''))||0);const weekOff=[...document.querySelectorAll('[data-w]')].filter(x=>x.checked).map(x=>+x.dataset.w);
    const closed={...cl};document.querySelectorAll('[data-cl]').forEach(x=>{if(x.checked)delete closed[x.dataset.cl]});
