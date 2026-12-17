@@ -161,6 +161,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .wacol{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.wacol label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500;font-size:14px}.wacol input[type=color]{width:42px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;min-height:0}
 .waimg{display:block;max-width:100%;margin-top:8px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .bks .nwf{color:#d32f2f;font-weight:800;background:light-dark(#ffebee,#3b1414);border:1px solid #ef9a9a;border-radius:999px;padding:0 8px;unicode-bidi:isolate}
+.bkhist{display:block;font-size:11.5px;line-height:1.55;color:var(--mute);opacity:.62;margin-top:2px}.bkhist:empty{display:none}.bkhist .hhl{font-weight:700}.bkhist b{font-weight:700}.bkhist .hi{white-space:nowrap}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
@@ -1169,7 +1170,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 47';
+const APPVER='17 Dec 2026 · cloud 48';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1451,6 +1452,17 @@ const wDay=d=>new Date(d+'T12:00').getDay();
 const WD=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 const closedWhy=d=>{if((B.cfg.weekOff||[]).includes(wDay(d)))return 'راحة أسبوعية';const c=(B.cfg.closed||{})[d];return c!=null?(c||'إجازة'):null};
 const capOf=d=>{const v=(B.cfg.capDay||{})[d];return v!=null?+v:(+B.cfg.cap||0)};
+/* earlier visits of the same child (from the bookings), small and faint under each booking */
+B.hc=new Map();
+const bkQ=(f,v)=>{const k=f+'='+v;if(!B.hc.has(k))B.hc.set(k,qOnce('appointments',f,v));return B.hc.get(k)};
+async function bkHistFill(el){for(const sp of el.querySelectorAll('[data-hist]')){const a=B.list.find(x=>x.id===sp.dataset.hist);if(!a)continue;
+    const pk=phoneKey(a.phone||'');const [byP,byPh]=await Promise.all([a.patientId?bkQ('patientId',a.patientId):[],pk.length>=7?bkQ('phoneKey',pk):[]]);
+    const f0=(mToks(a.name)[0]||'');const seen=new Set();
+    const L=[...byP,...byPh].filter(x=>{if(!x||x.id===a.id||seen.has(x.id)||x.cancelled||!(x.date<a.date)||!(x.arrived||x.done))return false;
+      const same=(a.patientId&&x.patientId===a.patientId)||(!x.patientId||!a.patientId)&&mSim(mToks(x.name)[0]||'',f0)>=.8;if(same)seen.add(x.id);return same})
+      .sort((x,y)=>y.date.localeCompare(x.date));
+    if(!sp.isConnected)continue;
+    sp.innerHTML=L.length?`<span class="hhl">زيارات سابقة (${L.length}):</span> `+L.slice(0,6).map(x=>`<span class="hi"><span dir="ltr">${h(isoDmy(x.date))}</span> ${h(x.kind||'')}${x.fee!==''&&x.fee!=null?' <b>'+h(money(x.fee))+'</b>':''}</span>`).join('<span class="hs"> · </span>')+(L.length>6?`<span class="hs"> · </span><span class="hi">+${L.length-6}</span>`:''):''}}
 async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
   B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
 async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc,waMode}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',waMode:waMode||'img',updatedAt:Date.now()})}
@@ -1564,7 +1576,7 @@ function drawBookings(){
       <div class="bkm"><button class="bkname" data-open="${h(a.id)}" dir="auto">${h(a.name||'—')}</button>
         <span class="bkkw"><span class="bkk">${h(a.kind||'')}</span><span class="bkf">${a.fee===''||a.fee==null?'':money(a.fee)}</span></span>
         <span class="bks" dir="ltr">${[a.dob?h(ageTxt(a.dob)):'',a.phone?h(a.phone):'',a.city?`<span dir="auto">${h(a.city)}</span>`:'',p?((a.newFile||(p.source==='booking'&&p.createdOn===a.date))?'<span class="nwf">✚ تم عمل ملف جديد</span>':'<span class="ok">✓ له ملف</span>'):(!isSec()&&!a.patientId?'<span class="nw">جديد</span>':'')].filter(Boolean).join(' · ')}</span>
-        ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}</div>
+        ${a.note?`<span class="bknote" dir="auto">${h(a.note)}</span>`:''}<span class="bkhist" data-hist="${h(a.id)}"></span></div>
       <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
         <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
@@ -1578,7 +1590,7 @@ function drawBookings(){
    <div class="bkt"><span>محجوز <b>${L.length}</b></span><span>حضر <b>${L.filter(a=>a.arrived).length}</b></span><span>تم <b>${L.filter(a=>a.done).length}</b></span><span>الإجمالي <b>${money(sum)}</b></span><span>اللي حضروا <b>${money(got)}</b></span></div>
    ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
    ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
-  bkDragWire(el);
+  bkDragWire(el);bkHistFill(el);
   el.querySelectorAll('[data-wai]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=B.list.find(x=>x.id===b.dataset.wai);if(a)waSendImage(a)});
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
