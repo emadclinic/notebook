@@ -1168,7 +1168,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 43';
+const APPVER='17 Dec 2026 · cloud 44';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1720,7 +1720,7 @@ async function bkImport(){
   let tb;try{tb=await impRead(file)}catch(e){console.error(e);toast('الملف ده مش مفهوم — صدّره من Notion كـ CSV',true);return}
   if(!tb){toast('مالقيتش جدول في الملف ده',true);return}
   const hd=tb.rows[0].map(x=>String(x||'').trim()),rows=tb.rows.slice(1).filter(r=>r.some(x=>String(x||'').trim()));
-  const g=impGuess(hd);
+  const g=impGuess(hd);try{const sv=JSON.parse(localStorage.getItem('nb_impmap')||'{}');IMPF.forEach(([k])=>{if(sv[k]!=null){const i=hd.indexOf(sv[k]);if(i>=0)g[k]=i;else if(sv[k]==='')g[k]=-1}})}catch(e){}
   const sel=k=>`<select id="im_${k}"><option value="-1">— مش موجود —</option>${hd.map((x,i)=>`<option value="${i}" ${g[k]===i?'selected':''}>${h(x||('عمود '+(i+1)))}</option>`).join('')}</select>`;
   const pr=dialog('📥 استيراد حجوزات من Notion',`<div dir="rtl"><p class="muted" style="margin-top:0;font-size:14px">لقيت <b>${rows.length}</b> صف في <span dir="ltr">${h(tb.name.split('/').pop())}</span>. اختار كل خانة تيجي من أنهي عمود:</p>
     <div class="imgrid">${IMPF.map(([k,l,,req])=>`<label for="im_${k}">${l}${req?' *':''}</label>${sel(k)}`).join('')}</div>
@@ -1740,19 +1740,28 @@ async function bkImport(){
       <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>التليفون</th><th>النوع</th><th>المبلغ</th></tr>${out.slice(0,5).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td dir="ltr">${h(a.phone)}</td><td>${h(a.kind)}</td><td>${h(a.fee)}</td></tr>`).join('')}</table>`};
   document.querySelectorAll('[id^=im_]').forEach(x=>x.onchange=pv);pv();
   const ok=$('#dlgA button:last-child');if(ok){const oc=ok.onclick;ok.onclick=ev=>{if(col('date')<0||col('name')<0||!build().out.length){ev.preventDefault();ev.stopImmediatePropagation();$('#imErr').textContent=col('date')<0||col('name')<0?'لازم تختار عمود يوم الحجز وعمود الاسم.':'مفيش حجوزات تتستورد.';return}return oc&&oc.call(ok,ev)}}
-  const {out}=build();const r=await pr;if(r!==1)return;
-  toast('جاري الاستيراد…');
+  const r=await pr;if(r!==1)return;const {out}=build();
+  try{const sv={};IMPF.forEach(([k])=>{const i=col(k);sv[k]=i>=0?hd[i]:''});localStorage.setItem('nb_impmap',JSON.stringify(sv))}catch(e){}
+  toast('بيقارن بالحجوزات الموجودة…');
   /* existing bookings: skip duplicates, continue the day's order */
   let ex=[];try{if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>ex.push(d.data()))}else if(S.db.dump)ex=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}catch(e){console.warn(e)}
   const key=a=>a.date+'|'+arN(a.name).replace(/ /g,'')+'|'+String(a.phone||'').replace(/\D/g,'').slice(-9);
-  const have=new Set(ex.filter(a=>a&&!a.cancelled).map(key)),ord={};ex.forEach(a=>{if(a&&a.date&&!a.cancelled)ord[a.date]=Math.max(ord[a.date]||0,a.order||0)});
+  /* every booking already in the program counts (also cancelled or later edited ones, by the key it was imported with) */
+  const have=new Set();ex.forEach(a=>{if(!a||!a.date)return;have.add(key(a));if(a.nk)have.add(a.nk)});const ord={};ex.forEach(a=>{if(a&&a.date&&!a.cancelled)ord[a.date]=Math.max(ord[a.date]||0,a.order||0)});
   const pats=[...S.patients.values()];const link=a=>{const n=arN(a.name).replace(/ /g,''),ph=String(a.phone||'').replace(/\D/g,'').slice(-9);
     const L=pats.filter(p=>arN(p.name).replace(/ /g,'')===n);const m=ph?L.find(p=>String(p.phone||'').replace(/\D/g,'').slice(-9)===ph):null;return (m||(L.length===1?L[0]:null))?.id||null};
   let n=0,dup=0,fail=0;const days=new Set();const now=Date.now();
-  for(const a of out){if(have.has(key(a))){dup++;continue}have.add(key(a));ord[a.date]=(ord[a.date]||0)+1;
-    const obj={id:uid(),createdAt:now,cancelled:false,...a,patientId:link(a),order:ord[a.date],imported:'notion'};
+  const add=[];const seen=new Set();for(const a of out){const k=key(a);if(have.has(k)||seen.has(k)){dup++;continue}seen.add(k);add.push(a)}
+  if(!add.length){await dialog('مفيش حجوزات جديدة',`<p dir="rtl">كل الحجوزات اللي في الملف (${out.length}) موجودة في البرنامج بالفعل — مفيش حاجة هتتضاف.</p>`,[['تمام','pri',0]]);return}
+  {const dd=new Set(add.map(a=>a.date)),fut=add.filter(a=>a.date>=today()).length;
+   const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من النهارده ولقدام)`:''}.</p>
+     ${dup?`<p class="muted" style="font-size:14px">${dup} حجز موجود في البرنامج قبل كده — مش هيتكرر.</p>`:''}
+     <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>النوع</th></tr>${add.slice(0,8).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td>${h(a.kind)}</td></tr>`).join('')}${add.length>8?`<tr><td colspan="3" class="muted">… و${add.length-8} كمان</td></tr>`:''}</table></div>`,[['إلغاء','',false],[`ضيف ${add.length} حجز`,'pri',true]]);
+   if(!ok)return;toast('جاري الاستيراد…')}
+  for(const a of add){const nk=key(a);ord[a.date]=(ord[a.date]||0)+1;
+    const obj={id:uid(),createdAt:now,cancelled:false,...a,patientId:link(a),order:ord[a.date],imported:'notion',nk};
     if(await bkSave(obj)){n++;days.add(a.date)}else fail++;
-    if(n%25===0)toast(`جاري الاستيراد… ${n}/${out.length}`)}
+    if(n%25===0)toast(`جاري الاستيراد… ${n}/${add.length}`)}
   for(const d of days)await bkStats(d);
   if(S.view==='bookings')drawCal();
   await dialog('خلص الاستيراد',`<p dir="rtl">اتضاف <b>${n}</b> حجز في <b>${days.size}</b> يوم.${dup?`<br>${dup} حجز كان موجود قبل كده واتساب.`:''}${fail?`<br><span style="color:#d32f2f">${fail} حجز متحفظش — جرّب تاني.</span>`:''}</p>`,[['تمام','pri',0]])}
