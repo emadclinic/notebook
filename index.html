@@ -155,6 +155,7 @@ mark,.hl{background:#fff176;color:inherit;border-radius:3px;padding:0 1px}
 .impv{margin-top:8px}.imt{width:100%;border-collapse:collapse;font-size:13px}.imt th,.imt td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:start}
 .blogo{width:56px;height:56px;flex:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#fff}
 @media(max-width:700px){.blogo{width:36px;height:36px}}
+.pinc{font-size:11px;padding:1px 8px;margin-inline-start:6px;text-transform:none;letter-spacing:0;vertical-align:middle}
 /* bookings */
 .wat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .chip{border:1px solid #25D366;background:light-dark(#e8f9ee,#123322);color:light-dark(#137a3c,#7fe0a3);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
@@ -769,6 +770,7 @@ function renderPatient(){
   app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>go('visitForm',p.id,b.dataset.edit));
   app.querySelectorAll('[data-rxv]').forEach(b=>b.onclick=()=>{const v=S.visits.find(x=>x.id===b.dataset.rxv);if(v&&v.rx)rxOpen(p,'',v.date,v.rx,'view')});
   renderGrowth(p,ms);pinWire($('#ppPins'),p.id,renderPatient);
+  app.querySelectorAll('[data-pinv]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const v=S.visits.find(x=>x.id===b.dataset.pinv);if(v&&await pinDialog(p.id,v.dx))renderPatient()});
   app.querySelectorAll('.sx').forEach(b=>b.onclick=async()=>{const cur=S.patients.get(p.id);const np={...cur,sex:b.dataset.sx,updatedAt:Date.now()};if(await save('patients/'+p.id,np)){S.patients.set(p.id,np);toast(b.dataset.sx==='M'?'Saved as boy':'Saved as girl');renderPatient()}});
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const v=S.visits.find(x=>x.id===b.dataset.del);if(v)await deleteVisit(v,p)});
   app.querySelectorAll('[data-td]').forEach(c=>c.onchange=async()=>{const v=S.visits.find(x=>x.id===c.dataset.td);if(!v)return;const a=tdParse(v.next);const i=+c.dataset.i;if(!a[i])return;a[i].done=c.checked;c.closest('.tdi').classList.toggle('done',c.checked);
@@ -782,7 +784,7 @@ function visitCard(v,p,ref){
   const fl=FIELDS.filter(([k])=>(v[k]||'').trim()||(k==='dx'&&pinsOf(p).length));
   return `<article class="card v ${o?'open':''}" data-id="${h(v.id)}" style="--c:${c}">${ref?'':`<button type="button" class="vx" data-del="${h(v.id)}" title="Delete visit" aria-label="Delete visit">✕</button>`}<button class="vh" aria-expanded="${o}"><span class="vd"><b>${d?d.getDate():'?'}</b><span>${d?MON[d.getMonth()]+' '+d.getFullYear():''}</span></span><span><span class="tag">${h(tlab(v.type)||'Visit')}</span> <span class="muted" style="font-size:13px">age ${h(ageTxt(p.dob,v.date))}</span><div class="vs" dir="auto">${h(rtPlain(v.dx?'Dx: '+v.dx:v.cc||(v.history||v.tx||v.notes||'').split('\n')[0]||'No summary'))}</div></span><svg class="chev" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   <div class="vb">${num(v.weight)||num(v.height)||num(v.hc)||num(v.temp)?`<div class="vm">${[['wt',v.weight,'Weight','kg'],['ht',v.height,ageMo(p.dob,v.date)<24?'Length':'Height','cm'],['hc',v.hc,'Head circ.','cm']].map(([i,y,l,u])=>{if(!num(y))return '';const r=p.sex&&lmsAt(i,p.sex,ageMo(p.dob,v.date));return '<span><b>'+l+'</b> '+h(y)+' '+u+(r?' <span class="muted">('+h(pctTxt(zScore(num(y),r.p,r.adj)))+' %ile)</span>':'')+'</span>'}).join('')}${num(v.temp)?'<span><b>Temp</b> '+h(v.temp)+' °C</span>':''}</div>`:''}
-  <div class="vf">${fl.length?fl.map(([k,l])=>`<div class="f-${k} ${k==='next'?'wide nx':(v[k]||'').length>120?'wide':''}"><h4>${l}</h4>${k==='next'?tdShow(v):k==='dx'?dxShow(p,v[k]):'<p>'+rtLines(v[k])+'</p>'}</div>`).join(''):'<p class="muted">No details recorded.</p>'}</div>
+  <div class="vf">${fl.length?fl.map(([k,l])=>`<div class="f-${k} ${k==='next'?'wide nx':(v[k]||'').length>120?'wide':''}"><h4>${l}${k==='dx'?` <button type="button" class="pinb pinc" data-pinv="${h(v.id)}" title="Pin a diagnosis from this visit">📌 Pin</button>`:''}</h4>${k==='next'?tdShow(v):k==='dx'?dxShow(p,v[k]):'<p>'+rtLines(v[k])+'</p>'}</div>`).join(''):'<p class="muted">No details recorded.</p>'}</div>
   <div class="row" style="margin-top:12px"><button class="btn sec" data-edit="${h(v.id)}">View visit</button>${v.rx?`<button class="btn" data-rxv="${h(v.id)}">📄 View prescription</button>`:''}${v.updatedAt?`<span class="muted" style="font-size:13px">Last saved ${h(new Date(v.updatedAt).toLocaleString())}</span>`:''}</div></div></article>`;
 }
 
@@ -1106,7 +1108,8 @@ function renderVisitForm(){
      sec.querySelectorAll('.vh').forEach(b=>b.onclick=()=>{const c=b.parentNode,o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
      sec.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>go('visitForm',p.id,b.dataset.edit));
      sec.querySelectorAll('[data-rxv]').forEach(b=>b.onclick=()=>{const x=S.visits.find(y=>y.id===b.dataset.rxv);if(x&&x.rx)rxOpen(p,'',x.date,x.rx,'view')});
-     sec.querySelectorAll('input[data-td]').forEach(c=>c.disabled=true)}
+     sec.querySelectorAll('input[data-td]').forEach(c=>c.disabled=true);
+     sec.querySelectorAll('[data-pinv]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const x=S.visits.find(y=>y.id===b.dataset.pinv);if(x&&await pinDialog(p.id,x.dx))pinRef()})}
   f.onsubmit=ev=>ev.preventDefault();
 }
 
@@ -1161,7 +1164,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 37';
+const APPVER='17 Dec 2026 · cloud 38';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
