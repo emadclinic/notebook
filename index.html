@@ -1191,7 +1191,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 52';
+const APPVER='17 Dec 2026 · cloud 53';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -2063,7 +2063,10 @@ const fbDir=p=>({name:p.name||'',phone:p.phone||'',dob:p.dob||'',address:p.addre
 async function fbLoadSDK(){
   const [A,F,U]=await Promise.all([import(FB_URL+'firebase-app.js'),import(FB_URL+'firebase-firestore.js'),import(FB_URL+'firebase-auth.js')]);
   FB.A=A;FB.F=F;FB.U=U;FB.app=A.initializeApp(FB_CONFIG);FB.auth=U.getAuth(FB.app);
-  try{FB.fs=F.initializeFirestore(FB.app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.warn('no offline cache',e);FB.fs=F.getFirestore(FB.app)}
+  /* phones: the installed app and a Chrome tab share one offline copy; a sleeping tab could keep it locked,
+     so on phones the window that opens now takes it over */
+  const phone=matchMedia('(pointer:coarse)').matches||matchMedia('(display-mode: standalone)').matches;
+  try{FB.fs=F.initializeFirestore(FB.app,{localCache:F.persistentLocalCache({tabManager:phone&&F.persistentSingleTabManager?F.persistentSingleTabManager({forceOwnership:true}):F.persistentMultipleTabManager()})})}catch(e){console.warn('no offline cache',e);FB.fs=F.getFirestore(FB.app)}
 }
 function fbDB(){
   const F=FB.F,fs=FB.fs,store={};
@@ -2136,6 +2139,7 @@ async function fbStart(){
     $('#newPat').hidden=false;['quickRx','setBtn'].forEach(i=>{const b=$('#'+i);if(b)b.hidden=false});
     const so=$('#outBtn');if(so){so.hidden=false;so.title='Signed in as '+(u.email||'');so.onclick=async()=>{if(await dialog('Sign out?','<p>You will need your email and password to open the notebook again on this device.</p>',[['Cancel','',false],['Sign out','pri',true]]))FB.U.signOut(FB.auth)}}
     app.innerHTML='<div class="card empty"><p class="muted">Loading patients…</p></div>';
+    setTimeout(()=>{const c=app.querySelector('.card.empty .muted');if(c&&/Loading patients/.test(c.textContent)){c.parentNode.insertAdjacentHTML('beforeend','<p class="muted" style="font-size:14px">Taking long? Close the notebook in the other Chrome tabs or windows, then press reload.</p><button class="btn pri" onclick="location.reload()">Reload</button>')}},20000);
     const db=fbDB();await rxInit();startBackup(db);boot(db);setTimeout(()=>fbMigrateOffer(db),1500);setTimeout(()=>fbCounts(db),6000)})}
 async function fbCounts(db){try{const m=await db.doc('meta/counts').get();if(m.exists&&m.data().v===2)return;
   const all=await db.fullLoad(true);if(!Object.keys(all).some(k=>k.startsWith('patients/')))return;const c={};Object.entries(all).forEach(([k,v])=>{if(k.startsWith('visits/')&&v&&v.patientId){const x=c[v.patientId]=c[v.patientId]||[0,0];x[isWA(v)?1:0]++}});
