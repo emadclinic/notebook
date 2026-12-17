@@ -1168,7 +1168,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 44';
+const APPVER='17 Dec 2026 · cloud 46';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1685,86 +1685,152 @@ function drawCal(){const el=$('#calBody');if(!el)return;const td=today(),mn=isSe
     return `<section class="calm"><h2>${MONTHS[m-1]} ${y}</h2><div class="cg">${['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'].map(w=>`<div class="cw">${w}</div>`).join('')}${cells}</div></section>`}).join('');
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{B.date=b.dataset.d;go('bookDay')})}
 
-/* ===== import bookings from a Notion table export (CSV / ZIP / HTML) ===== */
+/* ===== import bookings from a Notion export (whole Calendar ZIP, CSV or HTML) ===== */
 function csvParse(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c;continue}
     if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
   row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows}
 function htmlTable(t){const d=new DOMParser().parseFromString(t,'text/html');const tb=[...d.querySelectorAll('table')].sort((a,b)=>b.rows.length-a.rows.length)[0];if(!tb)return null;
   return [...tb.rows].map(r=>[...r.cells].map(c=>c.querySelector('.checkbox-on')?'Yes':c.querySelector('.checkbox-off')?'No':(c.innerText||c.textContent||'').replace(/\s+/g,' ').trim()))}
+const IMP_SYN={'رقم الهاتف':'التليفون','الهاتف':'التليفون','المنطقة':'العنوان','Name':'.....','time':'وقت التسجيل','Created':'وقت التسجيل'};
+/* Notion calendar export: one page per clinic day (with its Date) and, inside it, a table of that day's bookings */
+async function impNotionCal(es){
+  const base=p=>p.split('/').pop(),dir=p=>p.split('/').slice(0,-1).join('/');
+  const pages=[];for(const e of es.filter(e=>/\.md$/i.test(e.name))){const m=base(e.name).match(/^(.*) ([0-9a-f]{32})\.md$/i);if(!m)continue;
+    const t=await (await e.read()).text();const d=(t.match(/^Date:\s*(.+)$/m)||[])[1]||'';pages.push({dir:dir(e.name),title:m[1],id:m[2].toLowerCase(),date:d.trim()})}
+  const csvs=es.filter(e=>/\.csv$/i.test(e.name)&&!(/_all\.csv$/i.test(e.name)===false&&es.some(x=>x.name===e.name.replace(/\.csv$/i,'_all.csv'))));
+  const heads=['يوم الحجز'],rows=[];let used=0;
+  for(const e of csvs){const fold=dir(e.name),fn=base(fold),gp=dir(fold);
+    const pg=pages.find(p=>p.dir===gp&&(fn===p.title+' '+p.id.slice(0,4)+'-'+p.id.slice(-4)||fn===p.title));if(!pg||!pg.date)continue;
+    const T=csvParse(await (await e.read()).text());if(T.length<2)continue;used++;
+    const hd=T[0].map(x=>{x=String(x||'').trim();return IMP_SYN[x]||x});hd.forEach(x=>{if(!heads.includes(x))heads.push(x)});
+    T.slice(1).forEach(r=>{const o=new Array(heads.length).fill('');o[0]=pg.date.split('→')[0].trim();hd.forEach((x,i)=>{o[heads.indexOf(x)]=r[i]??''});rows.push(o)})}
+  if(!used)return null;rows.forEach(r=>{while(r.length<heads.length)r.push('')});
+  return {name:'Notion Calendar ('+used+' يوم)',rows:[heads,...rows],cal:true}}
 async function impRead(file){let tables=[];
   const add=(name,rows)=>{if(rows&&rows.length>1)tables.push({name,rows})};
-  if(/\.zip$/i.test(file.name)){const es=await NU.unzip(file);for(const e of es){if(/\.csv$/i.test(e.name))add(e.name,csvParse(await (await e.read()).text()));else if(/\.html?$/i.test(e.name)){const t=await (await e.read()).text();if(/<table/i.test(t))add(e.name,htmlTable(t))}}}
+  if(/\.zip$/i.test(file.name)){const es=await NU.unzip(file);const cal=await impNotionCal(es);if(cal)return cal;
+    for(const e of es){if(/\.csv$/i.test(e.name))add(e.name,csvParse(await (await e.read()).text()));else if(/\.html?$/i.test(e.name)){const t=await (await e.read()).text();if(/<table/i.test(t))add(e.name,htmlTable(t))}}}
   else if(/\.html?$/i.test(file.name))add(file.name,htmlTable(await file.text()));
   else add(file.name,csvParse(await file.text()));
   tables.sort((a,b)=>(/_all\.csv$/i.test(b.name)-/_all\.csv$/i.test(a.name))||b.rows.length-a.rows.length);return tables[0]||null}
 const IMPF=[['date','يوم الحجز',/تاريخ الحجز|يوم الحجز|ميعاد|موعد|الحجز|^التاريخ$|^date$|appointment|booking|^day$|^يوم$/i,1],['name','الاسم',/اسم|name|المريض|الطفل/i,1],['phone','التليفون',/تليفون|موبايل|هاتف|تلفون|phone|mobile|whats|رقم/i],
-  ['kind','نوع الكشف',/نوع|كشف|kind|type/i],['fee','المبلغ',/مبلغ|سعر|حساب|فلوس|fee|price|amount|cost/i],['city','العنوان',/عنوان|مدينه|مدينة|بلد|منطقه|address|city/i],
-  ['dob','تاريخ الميلاد',/ميلاد|birth|dob/i],['note','ملاحظة',/ملاحظ|note|comment/i],['arrived','حضرت',/حضر|arriv|came/i],['done','تم',/^تم|done|finish/i]];
-function impGuess(hd){const used=new Set(),m={};IMPF.forEach(([k,,re])=>{let i=hd.findIndex((x,j)=>!used.has(j)&&re.test(x.trim())&&!(k==='date'&&/ميلاد|birth/i.test(x))&&!(k==='name'&&/ملاحظ/.test(x)));if(i<0)i=-1;else used.add(i);m[k]=i});return m}
+  ['kind','نوع الكشف',/نوع|كشف|kind|type|^\.+$/i],['fee','المبلغ',/مبلغ|سعر|حساب|فلوس|fee|price|amount|cost/i],['city','العنوان',/عنوان|مدينه|مدينة|بلد|منطقه|address|city/i],
+  ['dob','تاريخ الميلاد',/ميلاد|birth|dob/i],['note','ملاحظة',/ملاحظ|note|comment/i],['arrived','حضرت',/حضر|arriv|came/i],['done','تم',/^تم|done|finish/i],['pid','رقم ملف المريض',/ملف المريض|patient.?id|^pid$/i]];
+function impGuess(hd,rows){const used=new Set(),m={};IMPF.forEach(([k,,re])=>{let i=hd.findIndex((x,j)=>!used.has(j)&&re.test(x.trim())&&!(k==='date'&&/ميلاد|birth|تسجيل/i.test(x))&&!(k==='name'&&/ملاحظ|ملف/.test(x))&&!(k==='phone'&&/ملف/.test(x)));if(i<0)i=-1;else used.add(i);m[k]=i});
+  if(rows&&rows.length){const S2=rows.slice(0,60);const share=(j,f)=>{const v=S2.map(r=>String(r[j]||'').trim()).filter(Boolean);return v.length?v.filter(f).length/v.length:0};
+    const free=()=>hd.map((_,j)=>j).filter(j=>!used.has(j));
+    const pick=(k,f,re2)=>{if(m[k]>=0)return;let best=-1,bs=.6;free().forEach(j=>{if(re2&&!re2.test(hd[j]))return;const sc=share(j,f);if(sc>bs){bs=sc;best=j}});if(best>=0){m[k]=best;used.add(best)}};
+    pick('date',v=>!!impDate(v,false)&&/[a-z]{3}|\d{1,2}:\d{2}|\d{4}/i.test(v),/^(?!.*(ميلاد|birth|تسجيل)).*$/i);
+    pick('kind',v=>{const n=arN(v);return KINDS.some(([k])=>n.includes(arN(k)))||/كشف|اعاد|مستعجل/.test(n)});
+    pick('phone',v=>/^\+?\d[\d\s-]{8,14}$/.test(v.replace(/[٠-٩]/g,'0')))}
+  return m}
 const MONS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12};
 function impDate(v,mdy){v=String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).split('→')[0].replace(/\(.*?\)/g,'').trim();if(!v)return '';
-  const p2=n=>String(n).padStart(2,'0'),ok=(y,m,d)=>{if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return '';const iso=y+'-'+p2(m)+'-'+p2(d);return isNaN(new Date(iso+'T12:00'))?'':iso};
+  const p2=n=>String(n).padStart(2,'0'),ok=(y,m,d)=>{if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return '';const iso=y+'-'+p2(m)+'-'+p2(d);const dt=new Date(iso+'T12:00');return isNaN(dt)||dt.getDate()!==d?'':iso};
   let r=v.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(r)return ok(+r[1],+r[2],+r[3]);
-  r=v.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);if(r){const a=+r[1],b=+r[2],y=+r[3];return mdy?ok(y,a,b):ok(y,b,a)}
+  r=v.match(/(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{2,4})/);if(r){const a=+r[1],b=+r[2],y=+r[3];return mdy?ok(y,a,b):ok(y,b,a)}
   r=v.match(/([A-Za-z\u0600-\u06FF]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);if(r){const m=MONS[r[1].toLowerCase().slice(0,3)]||MONS[r[1]];if(m)return ok(+r[3],m,+r[2])}
   r=v.match(/(\d{1,2})\s+([A-Za-z\u0600-\u06FF]+)\.?,?\s+(\d{4})/);if(r){const m=MONS[r[2].toLowerCase().slice(0,3)]||MONS[r[2]];if(m)return ok(+r[3],m,+r[1])}
   return ''}
-function impKind(v){const n=arN(v||'');if(!n)return {k:'كشف عادى قديم',exact:false};const f=KINDS.find(([k])=>arN(k)===n)||KINDS.find(([k])=>n.includes(arN(k)));if(f)return {k:f[0],exact:true};
-  const cx=/معقد/.test(n),u=/مستعجل|طوار/.test(n),a=/اعاد|متابع/.test(n),nw=/جديد/.test(n);
-  return {k:u?(cx?(nw?'كشف معقد جديد مستعجل':'كشف معقد قديم مستعجل'):'كشف عادى مستعجل'):a?(cx?'إعادة معقدة':'إعادة عادية'):cx?(nw?'كشف معقد جديد':'كشف معقد قديم'):(nw?'كشف عادى جديد':'كشف عادى قديم'),exact:false}}
+/* names: the secretary sometimes types the birth date or a note inside the name */
+const mN=s=>String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\s+/g,' ').trim().toLowerCase();
+function impName(raw){let s=String(raw||''),dob='';const m=mN(s).match(/(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{2,4})/);
+  if(m){let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>=1&&mo<=12&&d>=1&&d<=31&&y>1990&&y<2100)dob=impDate(d+'/'+mo+'/'+y,false)}
+  s=s.replace(/تاري[خح]\s*(ال)?ميلاد/g,'').replace(/[\d٠-٩][\d٠-٩/\-.\s]*/g,'').replace(/لحساب\s+\S+/g,'').replace(/[*\-_/:.()]+/g,' ').replace(/\s+/g,' ').trim();return {name:s,dob}}
+function mToks(s){let x=mN(impName(s).name).replace(/\bعبد\s*(ال)?له\b/g,'عبدالله').replace(/عبدلله/g,'عبدالله');const w=x.split(' ').filter(Boolean),o=[];
+  for(let i=0;i<w.length;i++){if((w[i]==='عبد'||w[i]==='ابو'||w[i]==='ام')&&w[i+1]){o.push(w[i]+w[i+1]);i++}else o.push(w[i])}return o}
+function mSim(a,b){if(a===b)return 1;const la=a.length,lb=b.length;if(!la||!lb)return 0;let prev=new Array(lb+1).fill(0);for(let i=1;i<=la;i++){const cur=new Array(lb+1).fill(0);for(let j=1;j<=lb;j++)cur[j]=a[i-1]===b[j-1]?prev[j-1]+1:Math.max(prev[j],cur[j-1]);prev=cur}return 2*prev[lb]/(la+lb)}
+const mPh=s=>new Set((mN(s).replace(/\s/g,'').match(/\d{9,}/g)||[]).map(d=>d.slice(-9)));
+function mIndex(pats){const byk=new Map(),byph=new Map(),L=[];pats.forEach(p=>{const t=mToks(p.name),k=t.join(''),ph=mPh(p.phone);const o={p,t,k,ph};L.push(o);
+  if(!byk.has(k))byk.set(k,[]);byk.get(k).push(o);ph.forEach(x=>{if(!byph.has(x))byph.set(x,[]);byph.get(x).push(o)})});return {byk,byph,L}}
+/* which patient file is this booking for?  exact name first, then same phone + same first names, then an almost identical rare name */
+function mLink(I,name,phone,dob){const t=mToks(name),k=t.join(''),ph=mPh(phone);if(!t.length)return [null,'no name'];
+  const c=I.byk.get(k)||[];
+  if(c.length===1)return [c[0].p,'same name'];
+  if(c.length>1){const c2=c.filter(o=>[...ph].some(x=>o.ph.has(x)));const c3=c2.length?c2:c.filter(o=>dob&&o.p.dob===dob);return c3.length===1?[c3[0].p,'same name + phone']:[null,'several patients with this name']}
+  const C=[...new Map([...ph].flatMap(x=>I.byph.get(x)||[]).map(o=>[o.p.id,o])).values()];
+  const close=o=>{const pt=o.t;if(!pt.length||mSim(pt[0],t[0])<.8)return false;if(t.length===1||pt.length===1)return true;if(mSim(pt[1],t[1])>=.8)return true;
+    return t.slice(1).filter(a=>pt.slice(1).some(b=>mSim(a,b)>=.85)).length>=1};
+  const g=C.filter(close);if(g.length===1)return [g[0].p,'same phone + same first names'];
+  if(g.length>1){const g2=g.filter(o=>dob&&o.p.dob===dob);return g2.length===1?[g2[0].p,'same phone + birth date']:[null,'several children on this phone']}
+  if(t.length>=3){const near=I.L.filter(o=>o.t.length>=t.length&&t.every((a,i)=>mSim(a,o.t[i])>=.85));
+    if(near.length===1&&(!dob||!near[0].p.dob||near[0].p.dob===dob))return [near[0].p,'probable'];if(near.length)return [null,'possible']}
+  return [null,C.length?'sibling phone':'new']}
+/* booking kind: the secretary wrote it many ways; with no جديد / قديم, a child with an earlier file is a قديم */
+function impKind(v,pat,date){let n=mN(v).replace(/\(\d+\)/g,'').replace(/معقدهقديم/g,'معقده قديم');if(!n)return {k:'',exact:false};
+  const ex=KINDS.find(([k])=>mN(k)===n);if(ex)return {k:ex[0],exact:true};
+  const cx=/معقد/.test(n),u=/مستعجل|طوار/.test(n),a=/اعاد|متابع/.test(n);let nw=/جديد/.test(n),od=/قديم/.test(n);
+  if(!cx&&!u&&!a&&!/كشف|عادي/.test(n))return {k:'',exact:false};
+  if(a)return {k:cx?'إعادة معقدة':'إعادة عادية',exact:true};
+  if(!nw&&!od){if(pat&&pat.createdOn&&pat.createdOn<date)od=true;else nw=true}
+  if(u)return {k:cx?(nw?'كشف معقد جديد مستعجل':'كشف معقد قديم مستعجل'):'كشف عادى مستعجل',exact:true};
+  return {k:cx?(nw?'كشف معقد جديد':'كشف معقد قديم'):(nw?'كشف عادى جديد':'كشف عادى قديم'),exact:true}}
 const impYes=v=>/^(yes|true|✓|✔|☑|1|نعم|تم|__yes__)$/i.test(String(v||'').trim());
+const impPhone=v=>{let p=String(v||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d+]/g,'');if(/^1[0125]\d{8}$/.test(p))p='0'+p;else if(/^\+?201[0125]\d{8}$/.test(p))p='0'+p.replace(/^\+?20/,'');return p};
+const impKey=(date,name,phone)=>date+'|'+mToks(name).join('')+'|'+String(phone||'').replace(/\D/g,'').slice(-9);
 async function bkImport(){
   const inp=document.createElement('input');inp.type='file';inp.accept='.csv,.zip,.html,.htm,text/csv';
   const file=await new Promise(r=>{inp.onchange=()=>r(inp.files[0]||null);inp.click()});if(!file)return;
-  let tb;try{tb=await impRead(file)}catch(e){console.error(e);toast('الملف ده مش مفهوم — صدّره من Notion كـ CSV',true);return}
+  toast('بيقرا الملف…');
+  let tb;try{tb=await impRead(file)}catch(e){console.error(e);toast('الملف ده مش مفهوم — صدّره من Notion كـ Markdown & CSV',true);return}
   if(!tb){toast('مالقيتش جدول في الملف ده',true);return}
   const hd=tb.rows[0].map(x=>String(x||'').trim()),rows=tb.rows.slice(1).filter(r=>r.some(x=>String(x||'').trim()));
-  const g=impGuess(hd);try{const sv=JSON.parse(localStorage.getItem('nb_impmap')||'{}');IMPF.forEach(([k])=>{if(sv[k]!=null){const i=hd.indexOf(sv[k]);if(i>=0)g[k]=i;else if(sv[k]==='')g[k]=-1}})}catch(e){}
+  const g=impGuess(hd,rows);try{const sv=JSON.parse(localStorage.getItem('nb_impmap')||'{}');IMPF.forEach(([k])=>{if(sv[k]!=null){const i=hd.indexOf(sv[k]);if(i>=0)g[k]=i}})}catch(e){}
   const sel=k=>`<select id="im_${k}"><option value="-1">— مش موجود —</option>${hd.map((x,i)=>`<option value="${i}" ${g[k]===i?'selected':''}>${h(x||('عمود '+(i+1)))}</option>`).join('')}</select>`;
   const pr=dialog('📥 استيراد حجوزات من Notion',`<div dir="rtl"><p class="muted" style="margin-top:0;font-size:14px">لقيت <b>${rows.length}</b> صف في <span dir="ltr">${h(tb.name.split('/').pop())}</span>. اختار كل خانة تيجي من أنهي عمود:</p>
     <div class="imgrid">${IMPF.map(([k,l,,req])=>`<label for="im_${k}">${l}${req?' *':''}</label>${sel(k)}`).join('')}</div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="im_fut" style="width:auto;min-height:0"> الحجوزات من النهارده ولقدام بس</label>
-    <div id="imPv" class="impv"></div><div class="err" id="imErr"></div></div>`,[['إلغاء','',0],['استيراد','pri',1]]);
+    <div id="imPv" class="impv"></div><div class="err" id="imErr"></div></div>`,[['إلغاء','',0],['التالي','pri',1]]);
   let mdy=false;const col=k=>+$('#im_'+k).value;
   const build=()=>{const c={};IMPF.forEach(([k])=>c[k]=col(k));
     if(c.date>=0){let d=false,m=false;rows.forEach(r=>{const x=String(r[c.date]||'').match(/(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);if(x){if(+x[1]>12)d=true;if(+x[2]>12)m=true}});mdy=m&&!d}
     const fut=$('#im_fut').checked,td=today();let bad=0;
-    const out=rows.map(r=>{const v=k=>c[k]>=0?String(r[c[k]]??'').trim():'';const date=impDate(v('date'),mdy);if(!date||!v('name')){bad++;return null}if(fut&&date<td)return null;
-      const kd=impKind(v('kind'));const fee=v('fee').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d.]/g,'');
-      return {date,name:v('name'),phone:v('phone').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)),kind:kd.k,fee,city:v('city'),dob:impDate(v('dob'),mdy),note:[v('note'),kd.exact||!v('kind')?'':'نوع الكشف في Notion: '+v('kind')].filter(Boolean).join(' — '),arrived:impYes(v('arrived')),done:impYes(v('done'))}}).filter(Boolean);
+    const out=rows.map((r,ri)=>{const v=k=>c[k]>=0?String(r[c[k]]??'').trim():'';const date=impDate(v('date'),mdy);const nm=impName(v('name'));if(!date||!nm.name){bad++;return null}if(fut&&date<td)return null;
+      const sp=t=>t.replace(/\s+/g,' ').trim();
+      return {date,ri,name:nm.name,phone:impPhone(v('phone')),rawKind:v('kind'),fee:v('fee').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d.]/g,''),city:sp(v('city')),
+        dob:impDate(v('dob'),false)||nm.dob,note:v('note'),arrived:impYes(v('arrived')),done:impYes(v('done')),pid:v('pid')}}).filter(Boolean);
+    out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ri-b.ri);
     return {out,bad}};
   const pv=()=>{if(col('date')<0||col('name')<0){$('#imPv').innerHTML='';$('#imErr').textContent='لازم تختار عمود يوم الحجز وعمود الاسم.';return}
     const {out,bad}=build();$('#imErr').textContent='';
-    $('#imPv').innerHTML=`<p style="margin:8px 0 4px"><b>${out.length}</b> حجز جاهز${bad?` · <span style="color:#d32f2f">${bad} صف من غير تاريخ أو اسم هيتساب</span>`:''}</p>
-      <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>التليفون</th><th>النوع</th><th>المبلغ</th></tr>${out.slice(0,5).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td dir="ltr">${h(a.phone)}</td><td>${h(a.kind)}</td><td>${h(a.fee)}</td></tr>`).join('')}</table>`};
+    $('#imPv').innerHTML=`<p style="margin:8px 0 4px"><b>${out.length}</b> حجز في الملف${bad?` · <span class="muted">${bad} صف فاضي أو من غير يوم اتساب</span>`:''}</p>
+      <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>التليفون</th><th>النوع</th><th>المبلغ</th></tr>${out.slice(0,5).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td dir="ltr">${h(a.phone)}</td><td>${h(a.rawKind)}</td><td>${h(a.fee)}</td></tr>`).join('')}</table>`};
   document.querySelectorAll('[id^=im_]').forEach(x=>x.onchange=pv);pv();
-  const ok=$('#dlgA button:last-child');if(ok){const oc=ok.onclick;ok.onclick=ev=>{if(col('date')<0||col('name')<0||!build().out.length){ev.preventDefault();ev.stopImmediatePropagation();$('#imErr').textContent=col('date')<0||col('name')<0?'لازم تختار عمود يوم الحجز وعمود الاسم.':'مفيش حجوزات تتستورد.';return}return oc&&oc.call(ok,ev)}}
+  const okb=$('#dlgA button:last-child');if(okb){const oc=okb.onclick;okb.onclick=ev=>{if(col('date')<0||col('name')<0||!build().out.length){ev.preventDefault();ev.stopImmediatePropagation();$('#imErr').textContent=col('date')<0||col('name')<0?'لازم تختار عمود يوم الحجز وعمود الاسم.':'مفيش حجوزات تتستورد.';return}return oc&&oc.call(okb,ev)}}
   const r=await pr;if(r!==1)return;const {out}=build();
   try{const sv={};IMPF.forEach(([k])=>{const i=col(k);sv[k]=i>=0?hd[i]:''});localStorage.setItem('nb_impmap',JSON.stringify(sv))}catch(e){}
-  toast('بيقارن بالحجوزات الموجودة…');
-  /* existing bookings: skip duplicates, continue the day's order */
+  toast('بيقارن بالمرضى والحجوزات الموجودة…');
   let ex=[];try{if(S.db.cloud&&FB.F){const sn=await FB.F.getDocs(FB.F.collection(FB.fs,'appointments'));sn.forEach(d=>ex.push(d.data()))}else if(S.db.dump)ex=Object.entries(S.db.dump()).filter(([k])=>k.startsWith('appointments/')).map(([,v])=>v)}catch(e){console.warn(e)}
-  const key=a=>a.date+'|'+arN(a.name).replace(/ /g,'')+'|'+String(a.phone||'').replace(/\D/g,'').slice(-9);
-  /* every booking already in the program counts (also cancelled or later edited ones, by the key it was imported with) */
-  const have=new Set();ex.forEach(a=>{if(!a||!a.date)return;have.add(key(a));if(a.nk)have.add(a.nk)});const ord={};ex.forEach(a=>{if(a&&a.date&&!a.cancelled)ord[a.date]=Math.max(ord[a.date]||0,a.order||0)});
-  const pats=[...S.patients.values()];const link=a=>{const n=arN(a.name).replace(/ /g,''),ph=String(a.phone||'').replace(/\D/g,'').slice(-9);
-    const L=pats.filter(p=>arN(p.name).replace(/ /g,'')===n);const m=ph?L.find(p=>String(p.phone||'').replace(/\D/g,'').slice(-9)===ph):null;return (m||(L.length===1?L[0]:null))?.id||null};
-  let n=0,dup=0,fail=0;const days=new Set();const now=Date.now();
-  const add=[];const seen=new Set();for(const a of out){const k=key(a);if(have.has(k)||seen.has(k)){dup++;continue}seen.add(k);add.push(a)}
-  if(!add.length){await dialog('مفيش حجوزات جديدة',`<p dir="rtl">كل الحجوزات اللي في الملف (${out.length}) موجودة في البرنامج بالفعل — مفيش حاجة هتتضاف.</p>`,[['تمام','pri',0]]);return}
-  {const dd=new Set(add.map(a=>a.date)),fut=add.filter(a=>a.date>=today()).length;
-   const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من النهارده ولقدام)`:''}.</p>
-     ${dup?`<p class="muted" style="font-size:14px">${dup} حجز موجود في البرنامج قبل كده — مش هيتكرر.</p>`:''}
+  /* patient files: the program's name, phone, birth date and address are the checked ones */
+  const I=mIndex([...S.patients.values()]);const st={linked:0,newp:0,review:[]};
+  const items=out.map(a=>{const nk=impKey(a.date,a.name,a.phone);let p=a.pid&&S.patients.get(a.pid),how=p?'file number':'';if(!p){[p,how]=mLink(I,a.name,a.phone,a.dob)}
+    const kd=impKind(a.rawKind,p,a.date);
+    const b={date:a.date,name:a.name,phone:a.phone,kind:kd.k||'كشف عادى قديم',fee:a.fee,city:a.city,dob:a.dob,note:[a.note,kd.k?'':(a.rawKind?'نوع الكشف في Notion: '+a.rawKind:'')].filter(Boolean).join(' — '),arrived:a.arrived,done:a.done,patientId:p?p.id:null,nk};
+    if(p){st.linked++;if(p.name&&p.name.trim())b.name=p.name.replace(/\s+/g,' ').trim();if(p.phone&&String(p.phone).trim())b.phone=String(p.phone).trim();if(p.dob)b.dob=p.dob;if(p.address&&p.address.trim())b.city=p.address.trim();
+      if(how==='probable')st.review.push(`${isoDmy(a.date)}: «${a.name}» ← اتربط بملف «${b.name}»`)}else{st.newp++;if(how==='possible'||how==='several patients with this name')st.review.push(`${isoDmy(a.date)}: «${a.name}» — مش متأكد من الملف، اتساب من غير ربط`)}
+    return b});
+  const have=new Set();ex.forEach(a=>{if(!a||!a.date)return;have.add(impKey(a.date,a.name,a.phone));if(a.nk)have.add(a.nk);if(a.patientId)have.add(a.date+'#'+a.patientId)});
+  const ord={};ex.forEach(a=>{if(a&&a.date&&!a.cancelled)ord[a.date]=Math.max(ord[a.date]||0,a.order||0)});
+  let dup=0;const add=[],seen=new Set();for(const b of items){const ks=[b.nk,impKey(b.date,b.name,b.phone),b.patientId?b.date+'#'+b.patientId:''].filter(Boolean);if(ks.some(k=>have.has(k)||seen.has(k))){dup++;continue}ks.forEach(k=>seen.add(k));add.push(b)}
+  const fileKeys=new Set(items.map(b=>b.nk));const stale=ex.filter(a=>a&&a.imported==='notion'&&a.nk&&!fileKeys.has(a.nk));
+  if(!add.length&&!stale.length){await dialog('مفيش حجوزات جديدة',`<p dir="rtl">كل الحجوزات اللي في الملف (${items.length}) موجودة في البرنامج بالفعل — مفيش حاجة هتتضاف.</p>`,[['تمام','pri',0]]);return}
+  const dd=new Set(add.map(a=>a.date)),fut=add.filter(a=>a.date>=today()).length,lk=add.filter(a=>a.patientId).length;
+  const ok=await dialog('تأكيد الاستيراد',`<div dir="rtl"><p style="margin-top:0">هيتضاف <b style="font-size:1.2em;color:var(--acc)">${add.length}</b> حجز جديد في <b>${dd.size}</b> يوم${fut?` (منهم <b>${fut}</b> من النهارده ولقدام)`:''}.</p>
+     <p class="muted" style="font-size:14px;margin:4px 0">${lk} حجز اتربط بملف المريض (الاسم والتليفون وتاريخ الميلاد اتاخدوا من البرنامج) · ${add.length-lk} من غير ملف${dup?` · ${dup} موجودين قبل كده ومش هيتكرروا`:''}</p>
+     ${st.review.length?`<details style="margin:6px 0"><summary style="cursor:pointer;color:#e65100;font-weight:700">⚠ ${st.review.length} محتاجين مراجعة</summary><div style="font-size:13px;line-height:1.7">${st.review.map(h).join('<br>')}</div></details>`:''}
+     ${stale.length?`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:500;color:#b71c1c"><input type="checkbox" id="imStale" style="width:auto;min-height:0;margin-top:4px"> امسح ${stale.length} حجز كانوا اتنقلوا قبل كده من Notion ومش موجودين في الملف ده</label>`:''}
      <table class="imt"><tr><th>اليوم</th><th>الاسم</th><th>النوع</th></tr>${add.slice(0,8).map(a=>`<tr><td dir="ltr">${h(isoDmy(a.date))}</td><td dir="auto">${h(a.name)}</td><td>${h(a.kind)}</td></tr>`).join('')}${add.length>8?`<tr><td colspan="3" class="muted">… و${add.length-8} كمان</td></tr>`:''}</table></div>`,[['إلغاء','',false],[`ضيف ${add.length} حجز`,'pri',true]]);
-   if(!ok)return;toast('جاري الاستيراد…')}
-  for(const a of add){const nk=key(a);ord[a.date]=(ord[a.date]||0)+1;
-    const obj={id:uid(),createdAt:now,cancelled:false,...a,patientId:link(a),order:ord[a.date],imported:'notion',nk};
-    if(await bkSave(obj)){n++;days.add(a.date)}else fail++;
+  if(!ok)return;const delStale=!!($('#imStale')&&$('#imStale').checked);
+  toast('جاري الاستيراد…');let n=0,fail=0,del=0;const days=new Set();const now=Date.now();
+  if(delStale)for(const a of stale){try{await S.db.doc('appointments/'+a.id).delete();del++;days.add(a.date)}catch(e){fail++}}
+  for(const b of add){ord[b.date]=(ord[b.date]||0)+1;
+    const obj={id:uid(),createdAt:now,cancelled:false,...b,order:ord[b.date],imported:'notion'};
+    if(await bkSave(obj)){n++;days.add(b.date)}else fail++;
     if(n%25===0)toast(`جاري الاستيراد… ${n}/${add.length}`)}
   for(const d of days)await bkStats(d);
   if(S.view==='bookings')drawCal();
-  await dialog('خلص الاستيراد',`<p dir="rtl">اتضاف <b>${n}</b> حجز في <b>${days.size}</b> يوم.${dup?`<br>${dup} حجز كان موجود قبل كده واتساب.`:''}${fail?`<br><span style="color:#d32f2f">${fail} حجز متحفظش — جرّب تاني.</span>`:''}</p>`,[['تمام','pri',0]])}
+  await dialog('خلص الاستيراد',`<p dir="rtl">اتضاف <b>${n}</b> حجز في <b>${new Set(add.map(a=>a.date)).size}</b> يوم.${del?`<br>اتمسح ${del} حجز قديم من Notion.`:''}${dup?`<br>${dup} حجز كان موجود قبل كده واتساب.`:''}${fail?`<br><span style="color:#d32f2f">${fail} حجز متحفظش — جرّب تاني.</span>`:''}</p>`,[['تمام','pri',0]])}
 /* add / edit booking */
 function renderBookForm(){
   const a=B.edit?B.list.find(x=>x.id===B.edit):null;const pf=!a&&B.prefill;const e=a||{date:canEdit(B.date)?B.date:today(),kind:'',name:'',dob:'',phone:'',city:'',fee:'',note:'',...(pf||{})};
