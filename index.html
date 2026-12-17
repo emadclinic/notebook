@@ -1213,7 +1213,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 66';
+const APPVER='18 Dec 2026 · cloud 67';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1581,7 +1581,7 @@ function bkSub(){
 }
 function bkBadge(){const n=B.log.filter(l=>l.by==='sec'&&l.at>B.seen).length;const b=$('#bkgN');if(b){b.textContent=n||'';b.hidden=!n}}
 async function bkLogAdd(action,a,details){if(!S.db)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  try{await S.db.doc('bookingLog/'+id).set({at:Date.now(),date:a.date,by:isSec()?'sec':'dr',email:S.email||'',action,apptId:a.id,name:a.name||'',details:details||''})}catch(e){console.warn('log',e)}}
+  try{await S.db.doc('bookingLog/'+id).set({at:Date.now(),ld:today(),date:a.date,by:isSec()?'sec':'dr',email:S.email||'',action,apptId:a.id,name:a.name||'',details:details||''})}catch(e){console.warn('log',e)}}
 const pctOf=k=>{const v=(B.cfg.pct||{})[k];return v==null||v===''?0:+v||0};
 async function bkSave(a){a={...a};if(a.arrived&&!a.cancelled){if(a.pct==null||a.pctKind!==a.kind){a.pct=pctOf(a.kind);a.pctKind=a.kind}}else{delete a.pct;delete a.pctKind}
   try{await S.db.doc('appointments/'+a.id).set({...a,dayMs:dayMs(a.date),phoneKey:phoneKey(a.phone||''),updatedAt:Date.now()});return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'مش مسموح في اليوم ده':'متحفظش — اتأكد من النت',true);return false}}
@@ -1757,6 +1757,27 @@ function drawAcc(){const el=$('#dAcc');if(!el)return;const d=B.date;if(d>today()
     if(!(await dialog('تقفل حساب اليوم؟',`<div dir="rtl">${nd.length?`<p style="margin-top:0;color:#c62828;font-weight:700">⚠ ${nd.length} حالة حضرت ولسه الدكتور ما علّمش عليها «تم» — نسبتها مش هتتحسب:<br><span style="font-weight:500">${nd.map(a=>h(a.name)).join('، ')}</span></p>`:''}<p style="margin-top:0">إجمالي الدخل <b>${M(cc.inc)}</b> − النسبة <b>${M(cc.pc)}</b> − المصروفات <b>${M(cc.ex)}</b></p><p style="font-size:18px">= صافي دخل العيادة <b>${M(cc.net)}</b></p><p class="muted" style="font-size:13px">بعد القفل مش هينفع تعدّل حاجة في اليوم ده.</p></div>`,[['رجوع','',false],['تم — اقفل','pri',true]])))return;
     B.accExp=null;if(await accSave({expenses:L,closed:true,closedAt:Date.now(),closedBy:($('#roleTag')&&!$('#roleTag').hidden?$('#roleTag').textContent.replace('👩‍💼','').trim():'')||S.email||'',snap:{inc:cc.inc,pc:cc.pc,ex:cc.ex,net:cc.net,pcIds:cc.A.filter(a=>a.done).map(a=>a.id)}})){toast('اتقفل حساب اليوم');drawBookings()}};
   if($('#dReopen'))$('#dReopen').onclick=async()=>{const sn=B.dc&&B.dc.snap?{...B.dc.snap}:null;if(sn)delete sn.pcIds;if(await accSave({closed:false,closedAt:null,snap:sn}))drawBookings()}}
+
+/* ===== doctor's alerts: the secretary books / changes / cancels → sound + notification (while the app is open) ===== */
+const TONES={bell:['🔔 جرس',[[1318,.12],[1046,.12],[1318,.12],[1568,.35]]],ding:['✨ دينج',[[1760,.08],[2093,.45]]],two:['🎵 نغمتين',[[880,.18],[1175,.32]]],
+  soft:['🌙 هادية',[[523,.22],[659,.22],[784,.45]]],alert:['⚠️ تنبيه',[[988,.1],[0,.06],[988,.1],[0,.06],[988,.1],[0,.06],[1319,.3]]],pop:['💧 فقاعة',[[600,.05],[1200,.18]]]};
+const ntfOn=()=>localStorage.getItem('nb_ntf')==='1',ntfTone=()=>localStorage.getItem('nb_tone')||'bell';
+let actx=null;function playTone(k){const t=TONES[k];if(!t)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  let at=actx.currentTime+.02;t[1].forEach(([f,d])=>{if(f){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.35,at+.01);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g).connect(actx.destination);o.start(at);o.stop(at+d+.02)}at+=d})}catch(e){}}
+addEventListener('pointerdown',()=>{try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
+const NTA={add:'حجز جديد',reschedule:'نقل حجز ليوم تاني',cancel:'إلغاء حجز',restore:'رجوع حجز ملغي',edit:'تعديل حجز'};
+async function ntfShow(l){const what=NTA[l.action];if(!what)return;const body=`${l.name||''} — يوم ${isoDmy(l.date)}${l.details?' · '+l.details:''}`;
+  if(ntfTone()!=='none'&&document.visibilityState==='visible')playTone(ntfTone());
+  toast('🔔 '+what+': '+body);
+  if(!ntfOn()||!('Notification' in window)||Notification.permission!=='granted')return;
+  const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'bk-'+(l.id||Date.now()),silent:document.visibilityState==='visible'||ntfTone()==='none',dir:'rtl',lang:'ar',data:{url:location.href}};
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification('📅 '+what,opt);return}}catch(e){}
+  try{new Notification('📅 '+what,opt)}catch(e){}}
+let ntfDay='',ntfUn=null;
+function ntfSub(){if(isSec()||!S.db)return;const d=today();if(d===ntfDay&&ntfUn)return;if(ntfUn)try{ntfUn()}catch(e){}ntfDay=d;let first=true;const seen=new Set(),t0=Date.now();
+  ntfUn=S.db.collection('bookingLog').where('ld','==',d).onSnapshot(sn=>{sn.docs.forEach(x=>{const l={...x.data(),id:x.id};if(seen.has(l.id))return;seen.add(l.id);
+      if(!first&&l.by==='sec'&&(l.at||0)>t0-60000)ntfShow(l)});first=false},e=>console.warn('alerts',e))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ntfSub()});
 /* ===== bookings calendar: today → 6 months ===== */
 const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')};
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -2019,6 +2040,10 @@ async function bkSettings(){
     <div class="clad"><div><label for="clF_t">من</label>${dmyField('clF','',true)}</div><div><label for="clT_t">إلى <span class="muted">(اختياري)</span></label>${dmyField('clT','',true)}</div><div><label for="clR">السبب</label><input id="clR" placeholder="سفر، عيد…"></div></div>
     <p style="margin:18px 0 8px"><b>الأسعار والنسبة</b> <span class="muted">(السعر بينزل لوحده مع نوع الكشف ويتغير لأي مريض · النسبة بتتحسب لما السكرتيرة تعلّم «حضرت»، وانت بس اللي تغيرها)</span></p>
     <div class="prz2">${KCOLS.map(col=>`<div class="prz">${col.map(k=>{const [,bg,fg]=kCol(k);return `<label dir="rtl" style="--kb:${bg};--kf:${fg}"><span class="pk">${h(k)}</span><span class="prow"><span><small>السعر</small><input inputmode="numeric" dir="ltr" data-k="${h(k)}" value="${h(B.cfg.prices[k]??'')}" placeholder="EGP"></span><span><small>النسبة</small><input inputmode="numeric" dir="ltr" data-pc="${h(k)}" value="${h((B.cfg.pct||{})[k]??'')}" placeholder="0"></span></span></label>`}).join('')}</div>`).join('')}</div>
+    <p style="margin:18px 0 6px"><b>🔔 تنبيهات حجوزات السكرتيرة</b> <span class="muted">(على الجهاز ده)</span></p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="ntfOn" style="width:auto;min-height:0" ${ntfOn()?'checked':''}> إشعار على الجهاز لما السكرتيرة تحجز أو تلغي أو تعدّل</label>
+    <div class="wacol" style="margin-top:6px"><label>النغمة <select id="ntfTone">${Object.entries(TONES).map(([k,[n]])=>`<option value="${k}" ${ntfTone()===k?'selected':''}>${n}</option>`).join('')}<option value="none" ${ntfTone()==='none'?'selected':''}>🔕 من غير صوت</option></select></label><button type="button" class="btn sec sm" id="ntfTest">▶ جرّب</button></div>
+    <p class="muted" id="ntfHint" style="font-size:12px;margin:4px 0 0">بيشتغل والبرنامج مفتوح (حتى لو في الخلفية). لو التطبيق مقفول خالص مش هيوصل.</p>
     <p style="margin:18px 0 6px"><b>رسالة تذكير الواتساب</b></p>
     <textarea id="waMsg" dir="rtl" rows="5" style="width:100%">${h(B.cfg.waMsg||WA_DEF)}</textarea>
     <div class="wat watf"><span class="muted">تنسيق واتساب:</span><button type="button" class="fmt" data-wrap="*" title="بولد"><b>B</b></button><button type="button" class="fmt" data-wrap="_" title="مايل"><i>I</i></button><button type="button" class="fmt" data-wrap="~" title="خط في النص"><s>S</s></button><span class="muted" style="font-size:12px">علّم على الكلام ودوس</span></div>
@@ -2039,6 +2064,12 @@ async function bkSettings(){
       <label for="acPw">الباسورد <span class="muted">(6 حروف أو أرقام على الأقل)</span></label><input id="acPw" type="text" dir="ltr" autocomplete="off">
       <label for="acPw2">تأكيد الباسورد</label><input id="acPw2" type="text" dir="ltr" autocomplete="off"></div></div>`,[['قفل','',0],['حفظ','pri',1]]);
   dmyWire('clF');dmyWire('clT');
+  $('#ntfTone').onchange=()=>{localStorage.setItem('nb_tone',$('#ntfTone').value);playTone($('#ntfTone').value)};
+  $('#ntfTest').onclick=()=>{localStorage.setItem('nb_tone',$('#ntfTone').value);ntfShow({action:'add',name:'تجربة تنبيه',date:today(),id:'test'+Date.now()})};
+  $('#ntfOn').onchange=async()=>{const c=$('#ntfOn');if(c.checked){if(!('Notification' in window)){c.checked=false;$('#ntfHint').textContent='الجهاز ده مش بيدعم الإشعارات — هيفضل الصوت والتنبيه جوه البرنامج بس.';return}
+      let pm=Notification.permission;if(pm!=='granted')try{pm=await Notification.requestPermission()}catch(e){}
+      if(pm!=='granted'){c.checked=false;$('#ntfHint').textContent='الإشعارات مرفوضة — افتح إعدادات الموقع في كروم وخلّي «Notifications» مسموحة، وبعدين علّم تاني.';return}}
+    localStorage.setItem('nb_ntf',c.checked?'1':'0');if(c.checked)ntfSub()};
   {const ta=$('#waMsg'),pv=()=>{const d=addDays(today(),2);$('#waPv').innerHTML=waTextFrom(ta.value.trim()||WA_DEF,{date:d,name:'محمد أحمد'}).split('\n').map(l=>waRuns(l).map(r=>{let t=h(r.t);if(r.b)t='<b>'+t+'</b>';if(r.i)t='<i>'+t+'</i>';if(r.s)t='<s>'+t+'</s>';return t}).join('')).join('<br>');const ok=/\{اليوم\}/.test(ta.value)&&/\{التاريخ\}/.test(ta.value);$('#waErr').textContent=ok?'':'⚠ لازم الرسالة يكون فيها {اليوم} و{التاريخ}.'};
    ta.oninput=pv;pv();document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=b.dataset.ins,i=ta.selectionStart??ta.value.length,j=ta.selectionEnd??i;ta.value=ta.value.slice(0,i)+t+ta.value.slice(j);ta.focus();ta.selectionStart=ta.selectionEnd=i+t.length;pv()});
    $('#waDef').onclick=()=>{ta.value=WA_DEF;pv()};
@@ -2118,7 +2149,7 @@ async function secBoot(db,u){
 function boot(db){
   if(!db){clearTimeout(failT);app.innerHTML='<div class="card empty"><h2>Sign in required</h2><p class="muted">Patient records are only available to signed-in, authorized clinic staff.</p></div>';return}
   S.db=db;S.role='dr';
-  {const b=$('#bkgBtn');b.hidden=false;b.onclick=()=>go('bookings');setTimeout(()=>{try{bkCfg();calSub();calBackfill()}catch(e){console.warn(e)}},1500)}
+  {const b=$('#bkgBtn');b.hidden=false;b.onclick=()=>go('bookings');setTimeout(()=>{try{bkCfg();calSub();calBackfill();ntfSub()}catch(e){console.warn(e)}},1500)}
   bkCfg();db.doc('meta/bookingSeen').get().then(x=>{if(x.exists)B.seen=x.data().at||0;bkBadge()}).catch(()=>{});B.subDate=B.date;bkSub();
   db.doc('settings/security').get().then(s=>{if(s.exists){S.sec={...S.sec,...s.data()};$('#lockBtn').hidden=!S.sec.pinHash;if(S.sec.pinHash)lock()}}).catch(()=>{});
   db.collection('patients').onSnapshot(snap=>{
