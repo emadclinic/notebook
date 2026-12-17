@@ -1168,7 +1168,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 39';
+const APPVER='17 Dec 2026 · cloud 40';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1452,7 +1452,7 @@ const closedWhy=d=>{if((B.cfg.weekOff||[]).includes(wDay(d)))return 'راحة أ
 const capOf=d=>{const v=(B.cfg.capDay||{})[d];return v!=null?+v:(+B.cfg.cap||0)};
 async function bkStats(d){if(!d)return;try{const L=(await qOnce('appointments','date',d)).filter(a=>!a.cancelled);const st={date:d,ym:d.slice(0,7),n:L.length,j:0,a:0,m:0,updatedAt:Date.now()};L.forEach(a=>st[kCat(a.kind)]++);
   B.stats[d]=st;bkHdr();await S.db.doc('dayStats/'+d).set(st)}catch(e){console.warn('stats',e)}}
-async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',updatedAt:Date.now()})}
+async function bkCfgSave(patch){B.cfg={...B.cfg,...patch};const {prices,cap,weekOff,closed,capDay,statsV,waMsg,waFg,waBg,waAc,waMode}=B.cfg;await S.db.doc('bookingConfig/main').set({prices,cap,weekOff,closed,capDay,statsV:statsV||0,waMsg:waMsg||'',waFg:waFg||'',waBg:waBg||'',waAc:waAc||'',waMode:waMode||'img',updatedAt:Date.now()})}
 const money=n=>(+n||0).toLocaleString('en-US');
 const dayName=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){return ''}};
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
@@ -1471,20 +1471,23 @@ const WAI_DEF={fg:'#1a237e',bg:'#fff7ef',ac:'#e8670c'};
 const waiCfg=()=>({fg:B.cfg.waFg||WAI_DEF.fg,bg:B.cfg.waBg||WAI_DEF.bg,ac:B.cfg.waAc||WAI_DEF.ac});
 let waLogoImg=null;const waLogo=()=>waLogoImg||(waLogoImg=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=WA_LOGO}));
 /* WhatsApp markers: *bold* _italic_ ~strike~ */
-function waRuns(line){const out=[];const re=/(\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~)/g;let i=0,m;while((m=re.exec(line))){if(m.index>i)out.push({t:line.slice(i,m.index)});const c=m[0][0];out.push({t:m[0].slice(1,-1),b:c==='*',i:c==='_',s:c==='~'});i=m.index+m[0].length}if(i<line.length)out.push({t:line.slice(i)});return out}
-async function waImage(a,txt){const cfg=waiCfg(),W=1080,P=80,FS=50,LH=FS*1.6,FF="Tahoma,'Segoe UI',Arial,sans-serif";
+function waRuns(line){const out=[];const re=/(\*+[^*\n]+\*+|_+[^_\n]+_+|~+[^~\n]+~+)/g;let i=0,m;while((m=re.exec(line))){if(m.index>i)out.push({t:line.slice(i,m.index)});const c=m[0][0];out.push({t:m[0].replace(/^[*_~]+|[*_~]+$/g,''),b:c==='*',i:c==='_',s:c==='~'});i=m.index+m[0].length}if(i<line.length)out.push({t:line.slice(i)});return out}
+const waImgText=a=>String(B.cfg.waMsg||WA_DEF).replace(/\*?\{الاسم\}\*?/g,'*{الاسم}*');
+async function waImage(a,txt){if(txt==null)txt=waFill(waImgText(a),a);const cfg=waiCfg(),W=1080,P=80,FS=50,LH=FS*1.6,FF="Tahoma,'Segoe UI',Arial,sans-serif";
   const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=10;
   const font=r=>`${r.i?'italic ':''}${r.b?'bold ':''}${FS}px ${FF}`;
   const lines=[];String(txt??waText(a)).replace(/\d[\d\-\/.:]*\d/g,m=>'\u202A'+m+'\u202C').split('\n').forEach(par=>{if(!par.trim()){lines.push([]);return}
     const words=[];waRuns(par).forEach(r=>r.t.split(/(\s+)/).forEach(w=>{if(w)words.push({...r,t:w})}));
     let cur=[],w=0;words.forEach(wd=>{x.font=font(wd);const ww=x.measureText(wd.t).width;if(w+ww>W-2*P&&cur.length&&wd.t.trim()){lines.push(cur);cur=[];w=0;if(!wd.t.trim())return}cur.push({...wd,w:ww});w+=ww});lines.push(cur)});
-  const top=430,H=top+lines.length*LH+150;c.width=W;c.height=H;
+  const nm=String(a&&a.name||'').trim(),top=nm?520:430,H=top+lines.length*LH+150;c.width=W;c.height=H;
   x.fillStyle=cfg.bg;x.fillRect(0,0,W,H);
   x.fillStyle=cfg.ac;x.fillRect(0,0,W,16);x.fillRect(0,H-16,W,16);
   const lg=await waLogo();if(lg){x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=18;x.drawImage(lg,W/2-120,50,240,240);x.restore()}
+  if(nm){x.strokeStyle=cfg.ac;x.globalAlpha=.35;x.lineWidth=3;x.beginPath();x.moveTo(P+60,420);x.lineTo(W-P-60,420);x.stroke();x.globalAlpha=1}
   x.direction='rtl';x.textAlign='center';x.fillStyle=cfg.ac;x.font=`bold 56px ${FF}`;x.fillText('عيادة د/ عماد فتحي',W/2,350);
   x.fillStyle=cfg.fg;x.globalAlpha=.75;x.font=`30px ${FF}`;x.fillText('استشاري طب الأطفال وحديثي الولادة',W/2,395);x.globalAlpha=1;
   x.strokeStyle=cfg.ac;x.globalAlpha=.35;x.lineWidth=3;x.beginPath();x.moveTo(P+60,top-10);x.lineTo(W-P-60,top-10);x.stroke();x.globalAlpha=1;
+  if(nm){x.textAlign='center';x.fillStyle=cfg.fg;x.font=`bold 58px ${FF}`;x.fillText(nm.replace(/\d[\d\-\/.:]*\d/g,m=>'\u202A'+m+'\u202C'),W/2,495)}
   x.textAlign='right';x.textBaseline='alphabetic';
   lines.forEach((ln,k)=>{const y=top+LH*(k+.8);const tw=ln.reduce((s,r)=>s+r.w,0);let xx=W/2+tw/2;
     ln.forEach(r=>{x.font=font(r);x.fillStyle=cfg.fg;x.fillText(r.t,xx,y);if(r.s){x.fillRect(xx-r.w,y-FS*.32,r.w,3)}xx-=r.w})});
@@ -1556,7 +1559,7 @@ function drawBookings(){
       <div class="bkr"><span></span>
         <label class="ck${isSec()&&ed?'':' ro2'}"><input type="checkbox" data-f="arrived" ${a.arrived?'checked':''} ${isSec()&&ed?'':'disabled'}>حضرت</label>
         <label class="ck${ed?'':' ro2'}"><input type="checkbox" data-f="done" ${a.done?'checked':''} ${ed?'':'disabled'}>تم</label>
-        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" title="رسالة تذكير واتساب" aria-label="رسالة تذكير واتساب">${WA_SVG}</a><button type="button" class="ib wai" data-wai="${h(a.id)}" title="ابعت التذكير صورة فيها لوجو العيادة" aria-label="تذكير صورة">🖼</button>`:''}
+        ${a.phone?`<a class="ib wa" href="${waLink(a)}" target="_blank" rel="noopener" data-wa="${h(a.id)}" title="${B.cfg.waMode==='text'?'رسالة تذكير واتساب':'تذكير واتساب كصورة فيها لوجو العيادة'}" aria-label="رسالة تذكير واتساب">${WA_SVG}</a>`:''}
         ${ed?`<span class="bka"><button class="ib" data-mv="-1" title="لفوق" ${i?'':'disabled'}>↑</button><button class="ib" data-mv="1" title="لتحت" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-ed title="تعديل">✎</button><button class="ib x" data-cx title="إلغاء الحجز">✕</button></span>`:''}</div></li>`}).join('')}</ol>`
      :''}
    ${ed&&!why&&free?`<ol class="bkl slots" start="${L.length+1}">${Array.from({length:free},(_,k)=>`<li class="bki slot"><span class="bkn">${L.length+k+1}</span><button class="slotb" data-slot>خانة فاضية — اضغط للحجز</button></li>`).join('')}</ol>`:''}
@@ -1567,7 +1570,7 @@ function drawBookings(){
    ${unl.length?`<button class="btn sec" id="bkMk">➕ اعمل ملفات للحالات الجديدة (${unl.length})</button>`:''}
    ${X.length?`<details class="bkx"><summary>الملغي (${X.length})</summary>${X.map(a=>`<div class="bkxi" data-id="${h(a.id)}"><span dir="auto">${h(a.name)}</span> <span class="muted">${h(a.kind||'')}</span>${ed?'<button class="lnk" data-rs>استرجاع</button>':''}</div>`).join('')}</details>`:''}`;
   bkDragWire(el);
-  el.querySelectorAll('[data-wai]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=B.list.find(x=>x.id===b.dataset.wai);if(a)waSendImage(a)});
+  el.querySelectorAll('[data-wa]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(B.cfg.waMode==='text')return;ev.preventDefault();const a=B.list.find(x=>x.id===b.dataset.wa);if(a)waSendImage(a)});
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
     li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
     li.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>bkMove(a,+b.dataset.mv));
@@ -1829,6 +1832,8 @@ async function bkSettings(){
     <div class="wat"><span class="muted">دوس عشان تحط في مكان الماوس:</span> <button type="button" class="chip" data-ins="{اليوم}">{اليوم}</button><button type="button" class="chip" data-ins="{التاريخ}">{التاريخ}</button><button type="button" class="chip" data-ins="{الاسم}">{الاسم}</button><button type="button" class="lnk" id="waDef">رجّع الرسالة الأصلية</button></div>
     <p class="muted" style="font-size:13px;margin:4px 0 4px">{اليوم} و{التاريخ} لازم يفضلوا في الرسالة — بيتغيروا لوحدهم ليوم وتاريخ الحجز. {الاسم} اختياري.</p>
     <div class="wapv" id="waPv"></div><div class="err" id="waErr"></div>
+    <p style="margin:12px 0 4px"><b>زرار الواتساب يبعت</b></p>
+    <div class="wko"><label><input type="radio" name="waMode" value="img" ${B.cfg.waMode==='text'?'':'checked'}> 🖼 صورة فيها اللوجو واسم المريض</label><label><input type="radio" name="waMode" value="text" ${B.cfg.waMode==='text'?'checked':''}> ✉️ رسالة نص</label></div>
     <p style="margin:12px 0 4px"><b>ألوان رسالة الصورة 🖼</b> <span class="muted" style="font-size:12px">(الواتساب نفسه مش بيدعم ألوان في الكلام — الألوان بتظهر في الصورة بس)</span></p>
     <div class="wacol"><label>لون الكلام <input type="color" id="waFg" value="${h(waiCfg().fg)}"></label><label>لون الخلفية <input type="color" id="waBg" value="${h(waiCfg().bg)}"></label><label>لون اسم العيادة <input type="color" id="waAc" value="${h(waiCfg().ac)}"></label><button type="button" class="btn sec sm" id="waImgPv">👁 معاينة الصورة</button></div>
     <img id="waImgOut" class="waimg" alt="" hidden>
@@ -1851,10 +1856,10 @@ async function bkSettings(){
      const lead=sel.match(/^\s*/)[0],trail=sel.match(/\s*$/)[0];sel=sel.trim();const on=sel.startsWith(m)&&sel.endsWith(m)&&sel.length>1;const nw=lead+(on?sel.slice(1,-1):m+sel+m)+trail;
      ta.value=ta.value.slice(0,i)+nw+ta.value.slice(j);ta.focus();ta.selectionStart=i;ta.selectionEnd=i+nw.length;pv()});
    $('#waImgPv').onclick=async()=>{const keep={waFg:B.cfg.waFg,waBg:B.cfg.waBg,waAc:B.cfg.waAc};B.cfg.waFg=$('#waFg').value;B.cfg.waBg=$('#waBg').value;B.cfg.waAc=$('#waAc').value;
-     const d=addDays(today(),2);const bl=await waImage({date:d,name:'محمد أحمد'},waFill(ta.value.trim()||WA_DEF,{date:d,name:'محمد أحمد'}));Object.assign(B.cfg,keep);const im=$('#waImgOut');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(bl);im.hidden=false};
+     const d=addDays(today(),2);const bl=await waImage({date:d,name:'محمد أحمد'},waFill((ta.value.trim()||WA_DEF).replace(/\*?\{الاسم\}\*?/g,'*{الاسم}*'),{date:d,name:'محمد أحمد'}));Object.assign(B.cfg,keep);const im=$('#waImgOut');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(bl);im.hidden=false};
    const sb=[...document.querySelectorAll('#dlgA button')].pop();if(sb){const oc=sb.onclick;sb.onclick=ev=>{if(!(/\{اليوم\}/.test(ta.value)&&/\{التاريخ\}/.test(ta.value))){ev.preventDefault();ev.stopImmediatePropagation();$('#waErr').textContent='⚠ لازم الرسالة يكون فيها {اليوم} و{التاريخ} قبل الحفظ.';ta.focus();return}if(oc)return oc.call(sb,ev)}}}
   const waNew=()=>{const v=$('#waMsg').value.trim();return v===WA_DEF?'':v};let waV='',waC={};
-  const _pr=pr.then(r=>{if(r===1){waV=waNew();waC={waFg:$('#waFg').value,waBg:$('#waBg').value,waAc:$('#waAc').value}}return r});const r=await _pr;
+  const _pr=pr.then(r=>{if(r===1){waV=waNew();waC={waFg:$('#waFg').value,waBg:$('#waBg').value,waAc:$('#waAc').value,waMode:(document.querySelector('[name=waMode]:checked')||{}).value==='text'?'text':'img'}}return r});const r=await _pr;
   if(r!==1)return;
   {const cap=Math.max(0,parseInt(($('#capN').value||'').replace(/\D/g,''))||0);const weekOff=[...document.querySelectorAll('[data-w]')].filter(x=>x.checked).map(x=>+x.dataset.w);
    const closed={...cl};document.querySelectorAll('[data-cl]').forEach(x=>{if(x.checked)delete closed[x.dataset.cl]});
