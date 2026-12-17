@@ -1197,7 +1197,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 57';
+const APPVER='17 Dec 2026 · cloud 58';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1686,9 +1686,10 @@ async function bkHistory(p,a0){const R=$('#bkRes');if(!R)return;R.innerHTML='<p 
   const paid=L.filter(x=>!x.cancelled).reduce((s,x)=>s+(+x.fee||0),0);
   R.innerHTML=`<div class="hist card" dir="rtl"><div class="row" style="justify-content:space-between;margin:0"><b dir="auto" style="font-size:17px">${h(who.name)}</b><button type="button" class="lnk" id="hsX">✕ قفل</button></div>
     <p class="muted" style="margin:2px 0 8px" dir="ltr">${[who.dob?h(ageTxt(who.dob)):'',h(who.phone),h(who.city)].filter(Boolean).join(' · ')}</p>
+    <div class="row" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="btn pri" id="hsBook">+ احجز تاني</button></div>
     ${L.length?`<table class="htab"><thead><tr><th>اليوم</th><th>نوع الكشف</th><th>المبلغ</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.cancelled?'cx':''}${x.visit?' vrow':''}"><td dir="ltr">${h(isoDmy(x.date))}</td><td dir="rtl"><span class="bkk" style="--kb:${kCol(x.kind)[1]};--kf:${kCol(x.kind)[2]}">${h(x.kind||'')}</span>${x.cancelled?' <span class="muted">ملغي</span>':''}</td><td dir="ltr">${x.fee===''||x.fee==null?'—':money(x.fee)}</td></tr>`).join('')}</tbody></table>
       <p class="muted" style="margin:6px 0 0;font-size:13px">${L.filter(x=>!x.cancelled).length} زيارة${isSec()?'':` · إجمالي المدفوع ${money(paid)} جنيه`}</p>`:'<p class="muted">مفيش حجوزات قبل كده.</p>'}
-    <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn pri" id="hsBook">+ احجز تاني</button></div></div>`;
+    </div>`;
   $('#hsX').onclick=()=>{R.innerHTML='';$('#bkQ').value=''};
   $('#hsBook').onclick=()=>{B.edit=null;B.prefill={...who,kind:last?last.kind:''};go('bookForm')}}
 const WA_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.6c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1-.8.9-.9 1.1-.3.2-.6.1a7.7 7.7 0 0 1-3.8-3.3c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 6 6 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3z"/></svg>';
