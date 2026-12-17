@@ -1170,7 +1170,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 48';
+const APPVER='17 Dec 2026 · cloud 49';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1521,7 +1521,9 @@ async function waSendImage(a){try{toast('جاري تجهيز الصورة…');c
     toast(copied?'الصورة اتنسخت — في محادثة الواتساب دوس Ctrl+V وابعت':'الصورة نزلت — ابعتها في محادثة الواتساب',false)}
   catch(e){if(e&&e.name==='AbortError')return;console.error(e);toast('الصورة متعملتش',true)}}
 const waLink=a=>`https://wa.me/${waNum(a.phone)}?text=${encodeURIComponent(waText(a))}`;
-const qOnce=(c,f,v)=>new Promise(res=>{let u=null,done=false;try{u=S.db.collection(c).where(f,'==',v).onSnapshot(sn=>{if(done)return;done=true;res(sn.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u&&u()}catch(e){}},0)},()=>{if(!done){done=true;res([])}})}catch(e){res([])}});
+/* one-time query: in the cloud ask the server (the first live snapshot can come from the phone's empty cache) */
+const qOnce=async(c,f,v)=>{if(S.db&&S.db.cloud&&FB.F&&FB.fs){try{const sn=await FB.F.getDocs(FB.F.query(FB.F.collection(FB.fs,c),FB.F.where(f,'==',v)));return sn.docs.map(d=>({...fbDec(d.data()),id:d.id}))}catch(e){console.warn('qOnce',e)}}return qLive(c,f,v)};
+const qLive=(c,f,v)=>new Promise(res=>{let u=null,done=false;try{u=S.db.collection(c).where(f,'==',v).onSnapshot(sn=>{if(done)return;done=true;res(sn.docs.map(d=>({...d.data(),id:d.id})));setTimeout(()=>{try{u&&u()}catch(e){}},0)},()=>{if(!done){done=true;res([])}})}catch(e){res([])}});
 const phoneKey=t=>{const d=arN(t).replace(/\D/g,'');return d.length>=10?d.slice(-10):d};
 async function bkCfg(){if(B.cfgSub)return;try{B.cfgSub=S.db.collection('bookingConfig').onSnapshot(sn=>{const d=sn.docs.find(x=>x.id==='main');if(d){const v=d.data();B.cfg={...B.cfg,...v,prices:{...KDEF,...(v.prices||{})},cap:v.cap??7,weekOff:v.weekOff||[],closed:v.closed||{},capDay:v.capDay||{}}}
   if(S.view==='bookings')drawCal();if(S.view==='bookDay')drawBookings()},e=>console.warn(e))}catch(e){}}
