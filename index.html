@@ -1208,7 +1208,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 63';
+const APPVER='17 Dec 2026 · cloud 64';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -1639,7 +1639,8 @@ function drawBookings(){
   bkDragWire(el);bkHistFill(el);drawAcc();
   el.querySelectorAll('[data-wai]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=B.list.find(x=>x.id===b.dataset.wai);if(a)waSendImage(a)});
   el.querySelectorAll('.bki').forEach(li=>{const a=B.list.find(x=>x.id===li.dataset.id);if(!a)return;
-    li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na))bkLogAdd(c.checked?f:'un-'+f,na,'')});
+    li.querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const f=c.dataset.f;const na={...a,[f]:c.checked};if(await bkSave(na)){bkLogAdd(c.checked?f:'un-'+f,na,'');
+      if(f==='done'&&!isSec()&&B.dc&&B.dc.closed){const sn=B.dc.snap?{...B.dc.snap}:null;if(sn)delete sn.pcIds;if(await accSave({closed:false,closedAt:null,snap:sn})){toast('اتفتح حساب اليوم تاني — الحالة اتحسبت، والسكرتيرة تقفله تاني');drawAcc()}}}});
     li.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>bkMove(a,+b.dataset.mv));
     if(!li.querySelector('[data-ed]')){li.querySelector('[data-open]').onclick=()=>{if(!isSec())openFromBooking(a)};return}
     li.querySelector('[data-ed]').onclick=()=>{B.edit=a.id;B.prefill=null;go('bookForm')};
@@ -1719,10 +1720,10 @@ function accCalc(exp){const A=B.list.filter(a=>!a.cancelled&&a.arrived);const in
   const ex=(exp||[]).reduce((s,e)=>s+accNum(e.v),0);return {A,inc,pc,ex,net:inc-pc-ex}}
 let accT=null;
 async function accSave(patch){const d=B.date;const cur=B.dc||{date:d,expenses:[],closed:false};const nv={...cur,...patch,date:d,updatedAt:Date.now()};B.dc=nv;
-  try{await S.db.doc('dayClose/'+d).set(nv);return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'الحساب ده اتقفل — مش مسموح تعديله':'متحفظش — اتأكد من النت',true);return false}}
+  try{await S.db.doc('dayClose/'+d).set(nv);if(patch.closed===true)B.accExp=null;return true}catch(e){toast(/permission/i.test(e.code||e.message||'')?'الحساب ده اتقفل — مش مسموح تعديله':'متحفظش — اتأكد من النت',true);return false}}
 function drawAcc(){const el=$('#dAcc');if(!el)return;const d=B.date;if(d>today()){el.innerHTML='';return}
   const dc=B.dc||{expenses:[]},closed=!!dc.closed,ed=canEdit(d)&&(!closed||!isSec());
-  const exp=(B.accExp&&B.accExp.d===d&&!closed)?B.accExp.L:(dc.expenses||[]).map(e=>({t:e.t||'',v:e.v??''}));
+  const exp=(B.accExp&&B.accExp.d===d&&(!closed||ed))?B.accExp.L:(dc.expenses||[]).map(e=>({t:e.t||'',v:e.v??''}));
   const c=accCalc(exp);const M=v=>money(v)+' ج';
   const rows=exp.length?exp:(ed?[{t:'',v:''}]:[]);
   el.innerHTML=`<h3>🧾 حساب اليوم</h3>
@@ -1740,10 +1741,10 @@ function drawAcc(){const el=$('#dAcc');if(!el)return;const d=B.date;if(d>today()
      ${!isSec()?'<button type="button" class="btn sec sm" id="dReopen">افتح الحساب تاني</button>':''}`
     :(canEdit(d)?`<button type="button" class="btn pri" id="dClose">✓ تم — اقفل حساب اليوم</button>`:'')}`;
   const grab=()=>{const L=[];el.querySelectorAll('[data-et]').forEach(i=>{const k=+i.dataset.et;L[k]={t:i.value,v:el.querySelector(`[data-ev="${k}"]`).value}});return L};
-  const keep=()=>{B.accExp={d,L:grab()};clearTimeout(accT);accT=setTimeout(()=>accSave({expenses:B.accExp.L.filter(e=>String(e.t).trim()||String(e.v).trim()).map(e=>({t:String(e.t).trim(),v:accNum(e.v)}))}),700);
+  const keep=L0=>{B.accExp={d,L:Array.isArray(L0)?L0:grab()};clearTimeout(accT);accT=setTimeout(()=>accSave({expenses:B.accExp.L.filter(e=>String(e.t).trim()||String(e.v).trim()).map(e=>({t:String(e.t).trim(),v:accNum(e.v)}))}),700);
     const cc=accCalc(B.accExp.L);const sm=el.querySelector('.dsum');if(sm)sm.innerHTML=`<span>إجمالي الدخل <b>${M(cc.inc)}</b></span><i>−</i><span>إجمالي النسبة <b>${M(cc.pc)}</b></span><i>−</i><span>إجمالي المصروفات <b>${M(cc.ex)}</b></span><i>=</i><span class="net">صافي دخل العيادة <b>${M(cc.net)}</b></span>`};
-  el.querySelectorAll('[data-et],[data-ev]').forEach(i=>{i.oninput=keep;i.onblur=()=>setTimeout(()=>{if(!el.contains(document.activeElement))drawAcc()},50)});
-  el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const L=grab();L.splice(+b.dataset.ex,1);B.accExp={d,L};keep();drawAcc()});
+  el.querySelectorAll('[data-et],[data-ev]').forEach(i=>{i.oninput=()=>keep()});
+  el.querySelectorAll('[data-ex]').forEach(b=>{b.onpointerdown=ev=>ev.preventDefault();b.onclick=ev=>{ev.preventDefault();const k=+b.dataset.ex,L=grab();if(k===0)L[0]={t:'',v:''};else L.splice(k,1);keep(L);drawAcc()}});
   if($('#dexAdd'))$('#dexAdd').onclick=()=>{const L=grab();L.push({t:'',v:''});B.accExp={d,L};drawAcc();const ins=el.querySelectorAll('[data-et]');if(ins.length)ins[ins.length-1].focus()};
   if($('#dClose'))$('#dClose').onclick=async()=>{clearTimeout(accT);const L=grab().filter(e=>String(e.t).trim()||String(e.v).trim()).map(e=>({t:String(e.t).trim(),v:accNum(e.v)}));const cc=accCalc(L);
     if(L.some(e=>!e.t||!e.v)){toast('اكتب البيان والمبلغ لكل مصروف',true);return}
