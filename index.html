@@ -1197,7 +1197,7 @@ async function localDB(){
       if(idbOK)await tx(st=>{for(const k in obj)st.put(obj[k],k)});else localStorage.setItem(KEY,JSON.stringify(store));notify()},KEY};
 }
 async function tomb(keys){try{const d=await S.db.doc('meta/deleted').get();const ids=(d.exists&&d.data().ids)||{};keys.forEach(k=>{if(k)ids[k]=Date.now()});await S.db.doc('meta/deleted').set({ids})}catch(e){console.warn('tomb',e)}}
-const APPVER='17 Dec 2026 · cloud 56';
+const APPVER='17 Dec 2026 · cloud 57';
 /* ===== Update from a Notion HTML export (zip): adds new patients/visits/comments, never overwrites edited data ===== */
 const NU={};
 /* --- minimal zip reader (store + deflate), nested zips supported --- */
@@ -2043,7 +2043,7 @@ let goneShown=false;async function secGone(){if(goneShown)return;goneShown=true;
 async function secBoot(db,u){
   S.db=db;S.role='sec';S.email=u.email||'';clearTimeout(failT);
   document.body.classList.add('secMode');{const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content='#e91e8c'}
-  {const t=$('#roleTag');t.hidden=false;t.textContent='👩‍💼 حساب السكرتيرة';try{const sd=await db.doc('staff/'+u.uid).get();const un=sd.exists&&sd.data().username;if(un)t.textContent='👩‍💼 السكرتيرة: '+un}catch(e){}}
+  {const t=$('#roleTag');t.hidden=false;t.textContent='👩‍💼';try{const sd=await db.doc('staff/'+u.uid).get();const un=sd.exists&&sd.data().username;if(un)t.textContent='👩‍💼 '+un}catch(e){}}
   document.querySelectorAll('header .hb').forEach(b=>{if(b.id!=='outBtn'&&b.id!=='hdrT')b.hidden=true});
   await bkCfg();
   db.collection('directory').onSnapshot(sn=>{B.dir=new Map(sn.docs.map(d=>[d.id,{...d.data(),id:d.id}]))},e=>{console.warn(e);if(/permission/i.test(e.code||e.message||''))secGone()});
